@@ -436,8 +436,10 @@ class Channels : public Container {
 			} else if ((mode & WRITE_AS_FULL_BLOCK) && (p_blk->cell_type != CELL_TYPE_INDEX)) {
 				put_buff.to_send = p_blk->total_bytes;
 				put_buff.p_base  = (uint8_t *) p_blk;
-			} else
+			} else {
+				curl_easy_cleanup(curl);
 				return SERVICE_ERROR_WRONG_ARGUMENTS;
+			}
 
 			curl_easy_setopt(curl, CURLOPT_URL, url);
 			curl_easy_setopt(curl, CURLOPT_VERBOSE, 0);

@@ -207,13 +207,16 @@ StatusCode Channels::start() {
 	}
 
 	if (jazz_node_my_index < 0) {
-		struct ifaddrs *ifaddr, *ifa;
-
+		struct ifaddrs *ifaddr = nullptr, *ifa;
 		int getifaddrs_ret = getifaddrs(&ifaddr);
 
 #ifdef CATCH_TEST
-		if (debug_trigger_failure & TRIGGER_FAIL_GETIFADDRS)
+		if (debug_trigger_failure & TRIGGER_FAIL_GETIFADDRS) {
+			if (getifaddrs_ret == 0)
+				freeifaddrs(ifaddr);
+			ifaddr = nullptr;
 			getifaddrs_ret = -1;
+		}
 #endif
 
 		if (getifaddrs_ret == -1) {
