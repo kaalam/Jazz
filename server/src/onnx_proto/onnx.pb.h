@@ -46,21 +46,39 @@ namespace onnx {
 class AttributeProto;
 struct AttributeProtoDefaultTypeInternal;
 extern AttributeProtoDefaultTypeInternal _AttributeProto_default_instance_;
+class DeviceConfigurationProto;
+struct DeviceConfigurationProtoDefaultTypeInternal;
+extern DeviceConfigurationProtoDefaultTypeInternal _DeviceConfigurationProto_default_instance_;
 class FunctionProto;
 struct FunctionProtoDefaultTypeInternal;
 extern FunctionProtoDefaultTypeInternal _FunctionProto_default_instance_;
 class GraphProto;
 struct GraphProtoDefaultTypeInternal;
 extern GraphProtoDefaultTypeInternal _GraphProto_default_instance_;
+class IntIntListEntryProto;
+struct IntIntListEntryProtoDefaultTypeInternal;
+extern IntIntListEntryProtoDefaultTypeInternal _IntIntListEntryProto_default_instance_;
 class ModelProto;
 struct ModelProtoDefaultTypeInternal;
 extern ModelProtoDefaultTypeInternal _ModelProto_default_instance_;
+class NodeDeviceConfigurationProto;
+struct NodeDeviceConfigurationProtoDefaultTypeInternal;
+extern NodeDeviceConfigurationProtoDefaultTypeInternal _NodeDeviceConfigurationProto_default_instance_;
 class NodeProto;
 struct NodeProtoDefaultTypeInternal;
 extern NodeProtoDefaultTypeInternal _NodeProto_default_instance_;
 class OperatorSetIdProto;
 struct OperatorSetIdProtoDefaultTypeInternal;
 extern OperatorSetIdProtoDefaultTypeInternal _OperatorSetIdProto_default_instance_;
+class ShardedDimProto;
+struct ShardedDimProtoDefaultTypeInternal;
+extern ShardedDimProtoDefaultTypeInternal _ShardedDimProto_default_instance_;
+class ShardingSpecProto;
+struct ShardingSpecProtoDefaultTypeInternal;
+extern ShardingSpecProtoDefaultTypeInternal _ShardingSpecProto_default_instance_;
+class SimpleShardedDimProto;
+struct SimpleShardedDimProtoDefaultTypeInternal;
+extern SimpleShardedDimProtoDefaultTypeInternal _SimpleShardedDimProto_default_instance_;
 class SparseTensorProto;
 struct SparseTensorProtoDefaultTypeInternal;
 extern SparseTensorProtoDefaultTypeInternal _SparseTensorProto_default_instance_;
@@ -109,11 +127,17 @@ extern ValueInfoProtoDefaultTypeInternal _ValueInfoProto_default_instance_;
 }  // namespace onnx
 PROTOBUF_NAMESPACE_OPEN
 template<> ::onnx::AttributeProto* Arena::CreateMaybeMessage<::onnx::AttributeProto>(Arena*);
+template<> ::onnx::DeviceConfigurationProto* Arena::CreateMaybeMessage<::onnx::DeviceConfigurationProto>(Arena*);
 template<> ::onnx::FunctionProto* Arena::CreateMaybeMessage<::onnx::FunctionProto>(Arena*);
 template<> ::onnx::GraphProto* Arena::CreateMaybeMessage<::onnx::GraphProto>(Arena*);
+template<> ::onnx::IntIntListEntryProto* Arena::CreateMaybeMessage<::onnx::IntIntListEntryProto>(Arena*);
 template<> ::onnx::ModelProto* Arena::CreateMaybeMessage<::onnx::ModelProto>(Arena*);
+template<> ::onnx::NodeDeviceConfigurationProto* Arena::CreateMaybeMessage<::onnx::NodeDeviceConfigurationProto>(Arena*);
 template<> ::onnx::NodeProto* Arena::CreateMaybeMessage<::onnx::NodeProto>(Arena*);
 template<> ::onnx::OperatorSetIdProto* Arena::CreateMaybeMessage<::onnx::OperatorSetIdProto>(Arena*);
+template<> ::onnx::ShardedDimProto* Arena::CreateMaybeMessage<::onnx::ShardedDimProto>(Arena*);
+template<> ::onnx::ShardingSpecProto* Arena::CreateMaybeMessage<::onnx::ShardingSpecProto>(Arena*);
+template<> ::onnx::SimpleShardedDimProto* Arena::CreateMaybeMessage<::onnx::SimpleShardedDimProto>(Arena*);
 template<> ::onnx::SparseTensorProto* Arena::CreateMaybeMessage<::onnx::SparseTensorProto>(Arena*);
 template<> ::onnx::StringStringEntryProto* Arena::CreateMaybeMessage<::onnx::StringStringEntryProto>(Arena*);
 template<> ::onnx::TensorAnnotation* Arena::CreateMaybeMessage<::onnx::TensorAnnotation>(Arena*);
@@ -188,11 +212,14 @@ enum TensorProto_DataType : int {
   TensorProto_DataType_FLOAT8E5M2FNUZ = 20,
   TensorProto_DataType_UINT4 = 21,
   TensorProto_DataType_INT4 = 22,
-  TensorProto_DataType_FLOAT4E2M1 = 23
+  TensorProto_DataType_FLOAT4E2M1 = 23,
+  TensorProto_DataType_FLOAT8E8M0 = 24,
+  TensorProto_DataType_UINT2 = 25,
+  TensorProto_DataType_INT2 = 26
 };
 bool TensorProto_DataType_IsValid(int value);
 constexpr TensorProto_DataType TensorProto_DataType_DataType_MIN = TensorProto_DataType_UNDEFINED;
-constexpr TensorProto_DataType TensorProto_DataType_DataType_MAX = TensorProto_DataType_FLOAT4E2M1;
+constexpr TensorProto_DataType TensorProto_DataType_DataType_MAX = TensorProto_DataType_INT2;
 constexpr int TensorProto_DataType_DataType_ARRAYSIZE = TensorProto_DataType_DataType_MAX + 1;
 
 const std::string& TensorProto_DataType_Name(TensorProto_DataType value);
@@ -236,7 +263,9 @@ enum Version : int {
   IR_VERSION_2021_7_30 = 8,
   IR_VERSION_2023_5_5 = 9,
   IR_VERSION_2024_3_25 = 10,
-  IR_VERSION = 11
+  IR_VERSION_2025_05_12 = 11,
+  IR_VERSION_2025_08_26 = 12,
+  IR_VERSION = 13
 };
 bool Version_IsValid(int value);
 constexpr Version Version_MIN = _START_VERSION;
@@ -1133,6 +1162,7 @@ class NodeProto final :
     kOutputFieldNumber = 2,
     kAttributeFieldNumber = 5,
     kMetadataPropsFieldNumber = 9,
+    kDeviceConfigurationsFieldNumber = 10,
     kNameFieldNumber = 3,
     kOpTypeFieldNumber = 4,
     kDocStringFieldNumber = 6,
@@ -1222,6 +1252,24 @@ class NodeProto final :
   ::onnx::StringStringEntryProto* add_metadata_props();
   const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::StringStringEntryProto >&
       metadata_props() const;
+
+  // repeated .onnx.NodeDeviceConfigurationProto device_configurations = 10;
+  int device_configurations_size() const;
+  private:
+  int _internal_device_configurations_size() const;
+  public:
+  void clear_device_configurations();
+  ::onnx::NodeDeviceConfigurationProto* mutable_device_configurations(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::NodeDeviceConfigurationProto >*
+      mutable_device_configurations();
+  private:
+  const ::onnx::NodeDeviceConfigurationProto& _internal_device_configurations(int index) const;
+  ::onnx::NodeDeviceConfigurationProto* _internal_add_device_configurations();
+  public:
+  const ::onnx::NodeDeviceConfigurationProto& device_configurations(int index) const;
+  ::onnx::NodeDeviceConfigurationProto* add_device_configurations();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::NodeDeviceConfigurationProto >&
+      device_configurations() const;
 
   // optional string name = 3;
   bool has_name() const;
@@ -1327,11 +1375,929 @@ class NodeProto final :
     ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string> output_;
     ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::AttributeProto > attribute_;
     ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::StringStringEntryProto > metadata_props_;
+    ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::NodeDeviceConfigurationProto > device_configurations_;
     ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr name_;
     ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr op_type_;
     ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr doc_string_;
     ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr domain_;
     ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr overload_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_onnx_2eproto;
+};
+// -------------------------------------------------------------------
+
+class IntIntListEntryProto final :
+    public ::PROTOBUF_NAMESPACE_ID::MessageLite /* @@protoc_insertion_point(class_definition:onnx.IntIntListEntryProto) */ {
+ public:
+  inline IntIntListEntryProto() : IntIntListEntryProto(nullptr) {}
+  ~IntIntListEntryProto() override;
+  explicit PROTOBUF_CONSTEXPR IntIntListEntryProto(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  IntIntListEntryProto(const IntIntListEntryProto& from);
+  IntIntListEntryProto(IntIntListEntryProto&& from) noexcept
+    : IntIntListEntryProto() {
+    *this = ::std::move(from);
+  }
+
+  inline IntIntListEntryProto& operator=(const IntIntListEntryProto& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline IntIntListEntryProto& operator=(IntIntListEntryProto&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const std::string& unknown_fields() const {
+    return _internal_metadata_.unknown_fields<std::string>(::PROTOBUF_NAMESPACE_ID::internal::GetEmptyString);
+  }
+  inline std::string* mutable_unknown_fields() {
+    return _internal_metadata_.mutable_unknown_fields<std::string>();
+  }
+
+  static const IntIntListEntryProto& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const IntIntListEntryProto* internal_default_instance() {
+    return reinterpret_cast<const IntIntListEntryProto*>(
+               &_IntIntListEntryProto_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    3;
+
+  friend void swap(IntIntListEntryProto& a, IntIntListEntryProto& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(IntIntListEntryProto* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(IntIntListEntryProto* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  IntIntListEntryProto* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<IntIntListEntryProto>(arena);
+  }
+  void CheckTypeAndMergeFrom(const ::PROTOBUF_NAMESPACE_ID::MessageLite& from)  final;
+  void CopyFrom(const IntIntListEntryProto& from);
+  void MergeFrom(const IntIntListEntryProto& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const;
+  void InternalSwap(IntIntListEntryProto* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "onnx.IntIntListEntryProto";
+  }
+  protected:
+  explicit IntIntListEntryProto(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  std::string GetTypeName() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kValueFieldNumber = 2,
+    kKeyFieldNumber = 1,
+  };
+  // repeated int64 value = 2;
+  int value_size() const;
+  private:
+  int _internal_value_size() const;
+  public:
+  void clear_value();
+  private:
+  int64_t _internal_value(int index) const;
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >&
+      _internal_value() const;
+  void _internal_add_value(int64_t value);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >*
+      _internal_mutable_value();
+  public:
+  int64_t value(int index) const;
+  void set_value(int index, int64_t value);
+  void add_value(int64_t value);
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >&
+      value() const;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >*
+      mutable_value();
+
+  // optional int64 key = 1;
+  bool has_key() const;
+  private:
+  bool _internal_has_key() const;
+  public:
+  void clear_key();
+  int64_t key() const;
+  void set_key(int64_t value);
+  private:
+  int64_t _internal_key() const;
+  void _internal_set_key(int64_t value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:onnx.IntIntListEntryProto)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    ::PROTOBUF_NAMESPACE_ID::internal::HasBits<1> _has_bits_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+    ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t > value_;
+    int64_t key_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_onnx_2eproto;
+};
+// -------------------------------------------------------------------
+
+class NodeDeviceConfigurationProto final :
+    public ::PROTOBUF_NAMESPACE_ID::MessageLite /* @@protoc_insertion_point(class_definition:onnx.NodeDeviceConfigurationProto) */ {
+ public:
+  inline NodeDeviceConfigurationProto() : NodeDeviceConfigurationProto(nullptr) {}
+  ~NodeDeviceConfigurationProto() override;
+  explicit PROTOBUF_CONSTEXPR NodeDeviceConfigurationProto(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  NodeDeviceConfigurationProto(const NodeDeviceConfigurationProto& from);
+  NodeDeviceConfigurationProto(NodeDeviceConfigurationProto&& from) noexcept
+    : NodeDeviceConfigurationProto() {
+    *this = ::std::move(from);
+  }
+
+  inline NodeDeviceConfigurationProto& operator=(const NodeDeviceConfigurationProto& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline NodeDeviceConfigurationProto& operator=(NodeDeviceConfigurationProto&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const std::string& unknown_fields() const {
+    return _internal_metadata_.unknown_fields<std::string>(::PROTOBUF_NAMESPACE_ID::internal::GetEmptyString);
+  }
+  inline std::string* mutable_unknown_fields() {
+    return _internal_metadata_.mutable_unknown_fields<std::string>();
+  }
+
+  static const NodeDeviceConfigurationProto& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const NodeDeviceConfigurationProto* internal_default_instance() {
+    return reinterpret_cast<const NodeDeviceConfigurationProto*>(
+               &_NodeDeviceConfigurationProto_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    4;
+
+  friend void swap(NodeDeviceConfigurationProto& a, NodeDeviceConfigurationProto& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(NodeDeviceConfigurationProto* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(NodeDeviceConfigurationProto* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  NodeDeviceConfigurationProto* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<NodeDeviceConfigurationProto>(arena);
+  }
+  void CheckTypeAndMergeFrom(const ::PROTOBUF_NAMESPACE_ID::MessageLite& from)  final;
+  void CopyFrom(const NodeDeviceConfigurationProto& from);
+  void MergeFrom(const NodeDeviceConfigurationProto& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const;
+  void InternalSwap(NodeDeviceConfigurationProto* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "onnx.NodeDeviceConfigurationProto";
+  }
+  protected:
+  explicit NodeDeviceConfigurationProto(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  std::string GetTypeName() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kShardingSpecFieldNumber = 2,
+    kConfigurationIdFieldNumber = 1,
+    kPipelineStageFieldNumber = 3,
+  };
+  // repeated .onnx.ShardingSpecProto sharding_spec = 2;
+  int sharding_spec_size() const;
+  private:
+  int _internal_sharding_spec_size() const;
+  public:
+  void clear_sharding_spec();
+  ::onnx::ShardingSpecProto* mutable_sharding_spec(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::ShardingSpecProto >*
+      mutable_sharding_spec();
+  private:
+  const ::onnx::ShardingSpecProto& _internal_sharding_spec(int index) const;
+  ::onnx::ShardingSpecProto* _internal_add_sharding_spec();
+  public:
+  const ::onnx::ShardingSpecProto& sharding_spec(int index) const;
+  ::onnx::ShardingSpecProto* add_sharding_spec();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::ShardingSpecProto >&
+      sharding_spec() const;
+
+  // optional string configuration_id = 1;
+  bool has_configuration_id() const;
+  private:
+  bool _internal_has_configuration_id() const;
+  public:
+  void clear_configuration_id();
+  const std::string& configuration_id() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_configuration_id(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_configuration_id();
+  PROTOBUF_NODISCARD std::string* release_configuration_id();
+  void set_allocated_configuration_id(std::string* configuration_id);
+  private:
+  const std::string& _internal_configuration_id() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_configuration_id(const std::string& value);
+  std::string* _internal_mutable_configuration_id();
+  public:
+
+  // optional int32 pipeline_stage = 3;
+  bool has_pipeline_stage() const;
+  private:
+  bool _internal_has_pipeline_stage() const;
+  public:
+  void clear_pipeline_stage();
+  int32_t pipeline_stage() const;
+  void set_pipeline_stage(int32_t value);
+  private:
+  int32_t _internal_pipeline_stage() const;
+  void _internal_set_pipeline_stage(int32_t value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:onnx.NodeDeviceConfigurationProto)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    ::PROTOBUF_NAMESPACE_ID::internal::HasBits<1> _has_bits_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+    ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::ShardingSpecProto > sharding_spec_;
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr configuration_id_;
+    int32_t pipeline_stage_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_onnx_2eproto;
+};
+// -------------------------------------------------------------------
+
+class ShardingSpecProto final :
+    public ::PROTOBUF_NAMESPACE_ID::MessageLite /* @@protoc_insertion_point(class_definition:onnx.ShardingSpecProto) */ {
+ public:
+  inline ShardingSpecProto() : ShardingSpecProto(nullptr) {}
+  ~ShardingSpecProto() override;
+  explicit PROTOBUF_CONSTEXPR ShardingSpecProto(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  ShardingSpecProto(const ShardingSpecProto& from);
+  ShardingSpecProto(ShardingSpecProto&& from) noexcept
+    : ShardingSpecProto() {
+    *this = ::std::move(from);
+  }
+
+  inline ShardingSpecProto& operator=(const ShardingSpecProto& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline ShardingSpecProto& operator=(ShardingSpecProto&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const std::string& unknown_fields() const {
+    return _internal_metadata_.unknown_fields<std::string>(::PROTOBUF_NAMESPACE_ID::internal::GetEmptyString);
+  }
+  inline std::string* mutable_unknown_fields() {
+    return _internal_metadata_.mutable_unknown_fields<std::string>();
+  }
+
+  static const ShardingSpecProto& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const ShardingSpecProto* internal_default_instance() {
+    return reinterpret_cast<const ShardingSpecProto*>(
+               &_ShardingSpecProto_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    5;
+
+  friend void swap(ShardingSpecProto& a, ShardingSpecProto& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(ShardingSpecProto* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(ShardingSpecProto* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  ShardingSpecProto* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<ShardingSpecProto>(arena);
+  }
+  void CheckTypeAndMergeFrom(const ::PROTOBUF_NAMESPACE_ID::MessageLite& from)  final;
+  void CopyFrom(const ShardingSpecProto& from);
+  void MergeFrom(const ShardingSpecProto& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const;
+  void InternalSwap(ShardingSpecProto* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "onnx.ShardingSpecProto";
+  }
+  protected:
+  explicit ShardingSpecProto(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  std::string GetTypeName() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kDeviceFieldNumber = 2,
+    kIndexToDeviceGroupMapFieldNumber = 3,
+    kShardedDimFieldNumber = 4,
+    kTensorNameFieldNumber = 1,
+  };
+  // repeated int64 device = 2;
+  int device_size() const;
+  private:
+  int _internal_device_size() const;
+  public:
+  void clear_device();
+  private:
+  int64_t _internal_device(int index) const;
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >&
+      _internal_device() const;
+  void _internal_add_device(int64_t value);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >*
+      _internal_mutable_device();
+  public:
+  int64_t device(int index) const;
+  void set_device(int index, int64_t value);
+  void add_device(int64_t value);
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >&
+      device() const;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >*
+      mutable_device();
+
+  // repeated .onnx.IntIntListEntryProto index_to_device_group_map = 3;
+  int index_to_device_group_map_size() const;
+  private:
+  int _internal_index_to_device_group_map_size() const;
+  public:
+  void clear_index_to_device_group_map();
+  ::onnx::IntIntListEntryProto* mutable_index_to_device_group_map(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::IntIntListEntryProto >*
+      mutable_index_to_device_group_map();
+  private:
+  const ::onnx::IntIntListEntryProto& _internal_index_to_device_group_map(int index) const;
+  ::onnx::IntIntListEntryProto* _internal_add_index_to_device_group_map();
+  public:
+  const ::onnx::IntIntListEntryProto& index_to_device_group_map(int index) const;
+  ::onnx::IntIntListEntryProto* add_index_to_device_group_map();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::IntIntListEntryProto >&
+      index_to_device_group_map() const;
+
+  // repeated .onnx.ShardedDimProto sharded_dim = 4;
+  int sharded_dim_size() const;
+  private:
+  int _internal_sharded_dim_size() const;
+  public:
+  void clear_sharded_dim();
+  ::onnx::ShardedDimProto* mutable_sharded_dim(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::ShardedDimProto >*
+      mutable_sharded_dim();
+  private:
+  const ::onnx::ShardedDimProto& _internal_sharded_dim(int index) const;
+  ::onnx::ShardedDimProto* _internal_add_sharded_dim();
+  public:
+  const ::onnx::ShardedDimProto& sharded_dim(int index) const;
+  ::onnx::ShardedDimProto* add_sharded_dim();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::ShardedDimProto >&
+      sharded_dim() const;
+
+  // optional string tensor_name = 1;
+  bool has_tensor_name() const;
+  private:
+  bool _internal_has_tensor_name() const;
+  public:
+  void clear_tensor_name();
+  const std::string& tensor_name() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_tensor_name(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_tensor_name();
+  PROTOBUF_NODISCARD std::string* release_tensor_name();
+  void set_allocated_tensor_name(std::string* tensor_name);
+  private:
+  const std::string& _internal_tensor_name() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_tensor_name(const std::string& value);
+  std::string* _internal_mutable_tensor_name();
+  public:
+
+  // @@protoc_insertion_point(class_scope:onnx.ShardingSpecProto)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    ::PROTOBUF_NAMESPACE_ID::internal::HasBits<1> _has_bits_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+    ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t > device_;
+    ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::IntIntListEntryProto > index_to_device_group_map_;
+    ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::ShardedDimProto > sharded_dim_;
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr tensor_name_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_onnx_2eproto;
+};
+// -------------------------------------------------------------------
+
+class ShardedDimProto final :
+    public ::PROTOBUF_NAMESPACE_ID::MessageLite /* @@protoc_insertion_point(class_definition:onnx.ShardedDimProto) */ {
+ public:
+  inline ShardedDimProto() : ShardedDimProto(nullptr) {}
+  ~ShardedDimProto() override;
+  explicit PROTOBUF_CONSTEXPR ShardedDimProto(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  ShardedDimProto(const ShardedDimProto& from);
+  ShardedDimProto(ShardedDimProto&& from) noexcept
+    : ShardedDimProto() {
+    *this = ::std::move(from);
+  }
+
+  inline ShardedDimProto& operator=(const ShardedDimProto& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline ShardedDimProto& operator=(ShardedDimProto&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const std::string& unknown_fields() const {
+    return _internal_metadata_.unknown_fields<std::string>(::PROTOBUF_NAMESPACE_ID::internal::GetEmptyString);
+  }
+  inline std::string* mutable_unknown_fields() {
+    return _internal_metadata_.mutable_unknown_fields<std::string>();
+  }
+
+  static const ShardedDimProto& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const ShardedDimProto* internal_default_instance() {
+    return reinterpret_cast<const ShardedDimProto*>(
+               &_ShardedDimProto_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    6;
+
+  friend void swap(ShardedDimProto& a, ShardedDimProto& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(ShardedDimProto* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(ShardedDimProto* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  ShardedDimProto* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<ShardedDimProto>(arena);
+  }
+  void CheckTypeAndMergeFrom(const ::PROTOBUF_NAMESPACE_ID::MessageLite& from)  final;
+  void CopyFrom(const ShardedDimProto& from);
+  void MergeFrom(const ShardedDimProto& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const;
+  void InternalSwap(ShardedDimProto* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "onnx.ShardedDimProto";
+  }
+  protected:
+  explicit ShardedDimProto(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  std::string GetTypeName() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kSimpleShardingFieldNumber = 2,
+    kAxisFieldNumber = 1,
+  };
+  // repeated .onnx.SimpleShardedDimProto simple_sharding = 2;
+  int simple_sharding_size() const;
+  private:
+  int _internal_simple_sharding_size() const;
+  public:
+  void clear_simple_sharding();
+  ::onnx::SimpleShardedDimProto* mutable_simple_sharding(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::SimpleShardedDimProto >*
+      mutable_simple_sharding();
+  private:
+  const ::onnx::SimpleShardedDimProto& _internal_simple_sharding(int index) const;
+  ::onnx::SimpleShardedDimProto* _internal_add_simple_sharding();
+  public:
+  const ::onnx::SimpleShardedDimProto& simple_sharding(int index) const;
+  ::onnx::SimpleShardedDimProto* add_simple_sharding();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::SimpleShardedDimProto >&
+      simple_sharding() const;
+
+  // optional int64 axis = 1;
+  bool has_axis() const;
+  private:
+  bool _internal_has_axis() const;
+  public:
+  void clear_axis();
+  int64_t axis() const;
+  void set_axis(int64_t value);
+  private:
+  int64_t _internal_axis() const;
+  void _internal_set_axis(int64_t value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:onnx.ShardedDimProto)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    ::PROTOBUF_NAMESPACE_ID::internal::HasBits<1> _has_bits_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+    ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::SimpleShardedDimProto > simple_sharding_;
+    int64_t axis_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_onnx_2eproto;
+};
+// -------------------------------------------------------------------
+
+class SimpleShardedDimProto final :
+    public ::PROTOBUF_NAMESPACE_ID::MessageLite /* @@protoc_insertion_point(class_definition:onnx.SimpleShardedDimProto) */ {
+ public:
+  inline SimpleShardedDimProto() : SimpleShardedDimProto(nullptr) {}
+  ~SimpleShardedDimProto() override;
+  explicit PROTOBUF_CONSTEXPR SimpleShardedDimProto(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  SimpleShardedDimProto(const SimpleShardedDimProto& from);
+  SimpleShardedDimProto(SimpleShardedDimProto&& from) noexcept
+    : SimpleShardedDimProto() {
+    *this = ::std::move(from);
+  }
+
+  inline SimpleShardedDimProto& operator=(const SimpleShardedDimProto& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline SimpleShardedDimProto& operator=(SimpleShardedDimProto&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const std::string& unknown_fields() const {
+    return _internal_metadata_.unknown_fields<std::string>(::PROTOBUF_NAMESPACE_ID::internal::GetEmptyString);
+  }
+  inline std::string* mutable_unknown_fields() {
+    return _internal_metadata_.mutable_unknown_fields<std::string>();
+  }
+
+  static const SimpleShardedDimProto& default_instance() {
+    return *internal_default_instance();
+  }
+  enum DimCase {
+    kDimValue = 1,
+    kDimParam = 2,
+    DIM_NOT_SET = 0,
+  };
+
+  static inline const SimpleShardedDimProto* internal_default_instance() {
+    return reinterpret_cast<const SimpleShardedDimProto*>(
+               &_SimpleShardedDimProto_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    7;
+
+  friend void swap(SimpleShardedDimProto& a, SimpleShardedDimProto& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(SimpleShardedDimProto* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(SimpleShardedDimProto* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  SimpleShardedDimProto* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<SimpleShardedDimProto>(arena);
+  }
+  void CheckTypeAndMergeFrom(const ::PROTOBUF_NAMESPACE_ID::MessageLite& from)  final;
+  void CopyFrom(const SimpleShardedDimProto& from);
+  void MergeFrom(const SimpleShardedDimProto& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const;
+  void InternalSwap(SimpleShardedDimProto* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "onnx.SimpleShardedDimProto";
+  }
+  protected:
+  explicit SimpleShardedDimProto(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  std::string GetTypeName() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kNumShardsFieldNumber = 3,
+    kDimValueFieldNumber = 1,
+    kDimParamFieldNumber = 2,
+  };
+  // optional int64 num_shards = 3;
+  bool has_num_shards() const;
+  private:
+  bool _internal_has_num_shards() const;
+  public:
+  void clear_num_shards();
+  int64_t num_shards() const;
+  void set_num_shards(int64_t value);
+  private:
+  int64_t _internal_num_shards() const;
+  void _internal_set_num_shards(int64_t value);
+  public:
+
+  // int64 dim_value = 1;
+  bool has_dim_value() const;
+  private:
+  bool _internal_has_dim_value() const;
+  public:
+  void clear_dim_value();
+  int64_t dim_value() const;
+  void set_dim_value(int64_t value);
+  private:
+  int64_t _internal_dim_value() const;
+  void _internal_set_dim_value(int64_t value);
+  public:
+
+  // string dim_param = 2;
+  bool has_dim_param() const;
+  private:
+  bool _internal_has_dim_param() const;
+  public:
+  void clear_dim_param();
+  const std::string& dim_param() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_dim_param(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_dim_param();
+  PROTOBUF_NODISCARD std::string* release_dim_param();
+  void set_allocated_dim_param(std::string* dim_param);
+  private:
+  const std::string& _internal_dim_param() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_dim_param(const std::string& value);
+  std::string* _internal_mutable_dim_param();
+  public:
+
+  void clear_dim();
+  DimCase dim_case() const;
+  // @@protoc_insertion_point(class_scope:onnx.SimpleShardedDimProto)
+ private:
+  class _Internal;
+  void set_has_dim_value();
+  void set_has_dim_param();
+
+  inline bool has_dim() const;
+  inline void clear_has_dim();
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    ::PROTOBUF_NAMESPACE_ID::internal::HasBits<1> _has_bits_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+    int64_t num_shards_;
+    union DimUnion {
+      constexpr DimUnion() : _constinit_{} {}
+        ::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized _constinit_;
+      int64_t dim_value_;
+      ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr dim_param_;
+    } dim_;
+    uint32_t _oneof_case_[1];
+
   };
   union { Impl_ _impl_; };
   friend struct ::TableStruct_onnx_2eproto;
@@ -1384,7 +2350,7 @@ class TrainingInfoProto final :
                &_TrainingInfoProto_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    3;
+    8;
 
   friend void swap(TrainingInfoProto& a, TrainingInfoProto& b) {
     a.Swap(&b);
@@ -1591,7 +2557,7 @@ class ModelProto final :
                &_ModelProto_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    4;
+    9;
 
   friend void swap(ModelProto& a, ModelProto& b) {
     a.Swap(&b);
@@ -1659,6 +2625,7 @@ class ModelProto final :
     kMetadataPropsFieldNumber = 14,
     kTrainingInfoFieldNumber = 20,
     kFunctionsFieldNumber = 25,
+    kConfigurationFieldNumber = 26,
     kProducerNameFieldNumber = 2,
     kProducerVersionFieldNumber = 3,
     kDomainFieldNumber = 4,
@@ -1738,6 +2705,24 @@ class ModelProto final :
   ::onnx::FunctionProto* add_functions();
   const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::FunctionProto >&
       functions() const;
+
+  // repeated .onnx.DeviceConfigurationProto configuration = 26;
+  int configuration_size() const;
+  private:
+  int _internal_configuration_size() const;
+  public:
+  void clear_configuration();
+  ::onnx::DeviceConfigurationProto* mutable_configuration(int index);
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::DeviceConfigurationProto >*
+      mutable_configuration();
+  private:
+  const ::onnx::DeviceConfigurationProto& _internal_configuration(int index) const;
+  ::onnx::DeviceConfigurationProto* _internal_add_configuration();
+  public:
+  const ::onnx::DeviceConfigurationProto& configuration(int index) const;
+  ::onnx::DeviceConfigurationProto* add_configuration();
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::DeviceConfigurationProto >&
+      configuration() const;
 
   // optional string producer_name = 2;
   bool has_producer_name() const;
@@ -1869,6 +2854,7 @@ class ModelProto final :
     ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::StringStringEntryProto > metadata_props_;
     ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::TrainingInfoProto > training_info_;
     ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::FunctionProto > functions_;
+    ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::DeviceConfigurationProto > configuration_;
     ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr producer_name_;
     ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr producer_version_;
     ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr domain_;
@@ -1876,6 +2862,194 @@ class ModelProto final :
     ::onnx::GraphProto* graph_;
     int64_t ir_version_;
     int64_t model_version_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_onnx_2eproto;
+};
+// -------------------------------------------------------------------
+
+class DeviceConfigurationProto final :
+    public ::PROTOBUF_NAMESPACE_ID::MessageLite /* @@protoc_insertion_point(class_definition:onnx.DeviceConfigurationProto) */ {
+ public:
+  inline DeviceConfigurationProto() : DeviceConfigurationProto(nullptr) {}
+  ~DeviceConfigurationProto() override;
+  explicit PROTOBUF_CONSTEXPR DeviceConfigurationProto(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
+
+  DeviceConfigurationProto(const DeviceConfigurationProto& from);
+  DeviceConfigurationProto(DeviceConfigurationProto&& from) noexcept
+    : DeviceConfigurationProto() {
+    *this = ::std::move(from);
+  }
+
+  inline DeviceConfigurationProto& operator=(const DeviceConfigurationProto& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline DeviceConfigurationProto& operator=(DeviceConfigurationProto&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  inline const std::string& unknown_fields() const {
+    return _internal_metadata_.unknown_fields<std::string>(::PROTOBUF_NAMESPACE_ID::internal::GetEmptyString);
+  }
+  inline std::string* mutable_unknown_fields() {
+    return _internal_metadata_.mutable_unknown_fields<std::string>();
+  }
+
+  static const DeviceConfigurationProto& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const DeviceConfigurationProto* internal_default_instance() {
+    return reinterpret_cast<const DeviceConfigurationProto*>(
+               &_DeviceConfigurationProto_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    10;
+
+  friend void swap(DeviceConfigurationProto& a, DeviceConfigurationProto& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(DeviceConfigurationProto* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(DeviceConfigurationProto* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  DeviceConfigurationProto* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<DeviceConfigurationProto>(arena);
+  }
+  void CheckTypeAndMergeFrom(const ::PROTOBUF_NAMESPACE_ID::MessageLite& from)  final;
+  void CopyFrom(const DeviceConfigurationProto& from);
+  void MergeFrom(const DeviceConfigurationProto& from);
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const;
+  void InternalSwap(DeviceConfigurationProto* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "onnx.DeviceConfigurationProto";
+  }
+  protected:
+  explicit DeviceConfigurationProto(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  std::string GetTypeName() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kDeviceFieldNumber = 3,
+    kNameFieldNumber = 1,
+    kNumDevicesFieldNumber = 2,
+  };
+  // repeated string device = 3;
+  int device_size() const;
+  private:
+  int _internal_device_size() const;
+  public:
+  void clear_device();
+  const std::string& device(int index) const;
+  std::string* mutable_device(int index);
+  void set_device(int index, const std::string& value);
+  void set_device(int index, std::string&& value);
+  void set_device(int index, const char* value);
+  void set_device(int index, const char* value, size_t size);
+  std::string* add_device();
+  void add_device(const std::string& value);
+  void add_device(std::string&& value);
+  void add_device(const char* value);
+  void add_device(const char* value, size_t size);
+  const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string>& device() const;
+  ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string>* mutable_device();
+  private:
+  const std::string& _internal_device(int index) const;
+  std::string* _internal_add_device();
+  public:
+
+  // optional string name = 1;
+  bool has_name() const;
+  private:
+  bool _internal_has_name() const;
+  public:
+  void clear_name();
+  const std::string& name() const;
+  template <typename ArgT0 = const std::string&, typename... ArgT>
+  void set_name(ArgT0&& arg0, ArgT... args);
+  std::string* mutable_name();
+  PROTOBUF_NODISCARD std::string* release_name();
+  void set_allocated_name(std::string* name);
+  private:
+  const std::string& _internal_name() const;
+  inline PROTOBUF_ALWAYS_INLINE void _internal_set_name(const std::string& value);
+  std::string* _internal_mutable_name();
+  public:
+
+  // optional int32 num_devices = 2;
+  bool has_num_devices() const;
+  private:
+  bool _internal_has_num_devices() const;
+  public:
+  void clear_num_devices();
+  int32_t num_devices() const;
+  void set_num_devices(int32_t value);
+  private:
+  int32_t _internal_num_devices() const;
+  void _internal_set_num_devices(int32_t value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:onnx.DeviceConfigurationProto)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    ::PROTOBUF_NAMESPACE_ID::internal::HasBits<1> _has_bits_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+    ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string> device_;
+    ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr name_;
+    int32_t num_devices_;
   };
   union { Impl_ _impl_; };
   friend struct ::TableStruct_onnx_2eproto;
@@ -1928,7 +3102,7 @@ class StringStringEntryProto final :
                &_StringStringEntryProto_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    5;
+    11;
 
   friend void swap(StringStringEntryProto& a, StringStringEntryProto& b) {
     a.Swap(&b);
@@ -2095,7 +3269,7 @@ class TensorAnnotation final :
                &_TensorAnnotation_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    6;
+    12;
 
   friend void swap(TensorAnnotation& a, TensorAnnotation& b) {
     a.Swap(&b);
@@ -2262,7 +3436,7 @@ class GraphProto final :
                &_GraphProto_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    7;
+    13;
 
   friend void swap(GraphProto& a, GraphProto& b) {
     a.Swap(&b);
@@ -2589,7 +3763,7 @@ class TensorProto_Segment final :
                &_TensorProto_Segment_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    8;
+    14;
 
   friend void swap(TensorProto_Segment& a, TensorProto_Segment& b) {
     a.Swap(&b);
@@ -2746,7 +3920,7 @@ class TensorProto final :
                &_TensorProto_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    9;
+    15;
 
   friend void swap(TensorProto& a, TensorProto& b) {
     a.Swap(&b);
@@ -2858,6 +4032,12 @@ class TensorProto final :
     TensorProto_DataType_INT4;
   static constexpr DataType FLOAT4E2M1 =
     TensorProto_DataType_FLOAT4E2M1;
+  static constexpr DataType FLOAT8E8M0 =
+    TensorProto_DataType_FLOAT8E8M0;
+  static constexpr DataType UINT2 =
+    TensorProto_DataType_UINT2;
+  static constexpr DataType INT2 =
+    TensorProto_DataType_INT2;
   static inline bool DataType_IsValid(int value) {
     return TensorProto_DataType_IsValid(value);
   }
@@ -3294,7 +4474,7 @@ class SparseTensorProto final :
                &_SparseTensorProto_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    10;
+    16;
 
   friend void swap(SparseTensorProto& a, SparseTensorProto& b) {
     a.Swap(&b);
@@ -3491,7 +4671,7 @@ class TensorShapeProto_Dimension final :
                &_TensorShapeProto_Dimension_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    11;
+    17;
 
   friend void swap(TensorShapeProto_Dimension& a, TensorShapeProto_Dimension& b) {
     a.Swap(&b);
@@ -3686,7 +4866,7 @@ class TensorShapeProto final :
                &_TensorShapeProto_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    12;
+    18;
 
   friend void swap(TensorShapeProto& a, TensorShapeProto& b) {
     a.Swap(&b);
@@ -3834,7 +5014,7 @@ class TypeProto_Tensor final :
                &_TypeProto_Tensor_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    13;
+    19;
 
   friend void swap(TypeProto_Tensor& a, TypeProto_Tensor& b) {
     a.Swap(&b);
@@ -3996,7 +5176,7 @@ class TypeProto_Sequence final :
                &_TypeProto_Sequence_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    14;
+    20;
 
   friend void swap(TypeProto_Sequence& a, TypeProto_Sequence& b) {
     a.Swap(&b);
@@ -4143,7 +5323,7 @@ class TypeProto_Map final :
                &_TypeProto_Map_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    15;
+    21;
 
   friend void swap(TypeProto_Map& a, TypeProto_Map& b) {
     a.Swap(&b);
@@ -4305,7 +5485,7 @@ class TypeProto_Optional final :
                &_TypeProto_Optional_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    16;
+    22;
 
   friend void swap(TypeProto_Optional& a, TypeProto_Optional& b) {
     a.Swap(&b);
@@ -4452,7 +5632,7 @@ class TypeProto_SparseTensor final :
                &_TypeProto_SparseTensor_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    17;
+    23;
 
   friend void swap(TypeProto_SparseTensor& a, TypeProto_SparseTensor& b) {
     a.Swap(&b);
@@ -4623,7 +5803,7 @@ class TypeProto final :
                &_TypeProto_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    18;
+    24;
 
   friend void swap(TypeProto& a, TypeProto& b) {
     a.Swap(&b);
@@ -4892,7 +6072,7 @@ class OperatorSetIdProto final :
                &_OperatorSetIdProto_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    19;
+    25;
 
   friend void swap(OperatorSetIdProto& a, OperatorSetIdProto& b) {
     a.Swap(&b);
@@ -5054,7 +6234,7 @@ class FunctionProto final :
                &_FunctionProto_default_instance_);
   }
   static constexpr int kIndexInFileMessages =
-    20;
+    26;
 
   friend void swap(FunctionProto& a, FunctionProto& b) {
     a.Swap(&b);
@@ -7292,6 +8472,692 @@ NodeProto::metadata_props() const {
   return _impl_.metadata_props_;
 }
 
+// repeated .onnx.NodeDeviceConfigurationProto device_configurations = 10;
+inline int NodeProto::_internal_device_configurations_size() const {
+  return _impl_.device_configurations_.size();
+}
+inline int NodeProto::device_configurations_size() const {
+  return _internal_device_configurations_size();
+}
+inline void NodeProto::clear_device_configurations() {
+  _impl_.device_configurations_.Clear();
+}
+inline ::onnx::NodeDeviceConfigurationProto* NodeProto::mutable_device_configurations(int index) {
+  // @@protoc_insertion_point(field_mutable:onnx.NodeProto.device_configurations)
+  return _impl_.device_configurations_.Mutable(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::NodeDeviceConfigurationProto >*
+NodeProto::mutable_device_configurations() {
+  // @@protoc_insertion_point(field_mutable_list:onnx.NodeProto.device_configurations)
+  return &_impl_.device_configurations_;
+}
+inline const ::onnx::NodeDeviceConfigurationProto& NodeProto::_internal_device_configurations(int index) const {
+  return _impl_.device_configurations_.Get(index);
+}
+inline const ::onnx::NodeDeviceConfigurationProto& NodeProto::device_configurations(int index) const {
+  // @@protoc_insertion_point(field_get:onnx.NodeProto.device_configurations)
+  return _internal_device_configurations(index);
+}
+inline ::onnx::NodeDeviceConfigurationProto* NodeProto::_internal_add_device_configurations() {
+  return _impl_.device_configurations_.Add();
+}
+inline ::onnx::NodeDeviceConfigurationProto* NodeProto::add_device_configurations() {
+  ::onnx::NodeDeviceConfigurationProto* _add = _internal_add_device_configurations();
+  // @@protoc_insertion_point(field_add:onnx.NodeProto.device_configurations)
+  return _add;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::NodeDeviceConfigurationProto >&
+NodeProto::device_configurations() const {
+  // @@protoc_insertion_point(field_list:onnx.NodeProto.device_configurations)
+  return _impl_.device_configurations_;
+}
+
+// -------------------------------------------------------------------
+
+// IntIntListEntryProto
+
+// optional int64 key = 1;
+inline bool IntIntListEntryProto::_internal_has_key() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  return value;
+}
+inline bool IntIntListEntryProto::has_key() const {
+  return _internal_has_key();
+}
+inline void IntIntListEntryProto::clear_key() {
+  _impl_.key_ = int64_t{0};
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline int64_t IntIntListEntryProto::_internal_key() const {
+  return _impl_.key_;
+}
+inline int64_t IntIntListEntryProto::key() const {
+  // @@protoc_insertion_point(field_get:onnx.IntIntListEntryProto.key)
+  return _internal_key();
+}
+inline void IntIntListEntryProto::_internal_set_key(int64_t value) {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.key_ = value;
+}
+inline void IntIntListEntryProto::set_key(int64_t value) {
+  _internal_set_key(value);
+  // @@protoc_insertion_point(field_set:onnx.IntIntListEntryProto.key)
+}
+
+// repeated int64 value = 2;
+inline int IntIntListEntryProto::_internal_value_size() const {
+  return _impl_.value_.size();
+}
+inline int IntIntListEntryProto::value_size() const {
+  return _internal_value_size();
+}
+inline void IntIntListEntryProto::clear_value() {
+  _impl_.value_.Clear();
+}
+inline int64_t IntIntListEntryProto::_internal_value(int index) const {
+  return _impl_.value_.Get(index);
+}
+inline int64_t IntIntListEntryProto::value(int index) const {
+  // @@protoc_insertion_point(field_get:onnx.IntIntListEntryProto.value)
+  return _internal_value(index);
+}
+inline void IntIntListEntryProto::set_value(int index, int64_t value) {
+  _impl_.value_.Set(index, value);
+  // @@protoc_insertion_point(field_set:onnx.IntIntListEntryProto.value)
+}
+inline void IntIntListEntryProto::_internal_add_value(int64_t value) {
+  _impl_.value_.Add(value);
+}
+inline void IntIntListEntryProto::add_value(int64_t value) {
+  _internal_add_value(value);
+  // @@protoc_insertion_point(field_add:onnx.IntIntListEntryProto.value)
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >&
+IntIntListEntryProto::_internal_value() const {
+  return _impl_.value_;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >&
+IntIntListEntryProto::value() const {
+  // @@protoc_insertion_point(field_list:onnx.IntIntListEntryProto.value)
+  return _internal_value();
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >*
+IntIntListEntryProto::_internal_mutable_value() {
+  return &_impl_.value_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >*
+IntIntListEntryProto::mutable_value() {
+  // @@protoc_insertion_point(field_mutable_list:onnx.IntIntListEntryProto.value)
+  return _internal_mutable_value();
+}
+
+// -------------------------------------------------------------------
+
+// NodeDeviceConfigurationProto
+
+// optional string configuration_id = 1;
+inline bool NodeDeviceConfigurationProto::_internal_has_configuration_id() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  return value;
+}
+inline bool NodeDeviceConfigurationProto::has_configuration_id() const {
+  return _internal_has_configuration_id();
+}
+inline void NodeDeviceConfigurationProto::clear_configuration_id() {
+  _impl_.configuration_id_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const std::string& NodeDeviceConfigurationProto::configuration_id() const {
+  // @@protoc_insertion_point(field_get:onnx.NodeDeviceConfigurationProto.configuration_id)
+  return _internal_configuration_id();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void NodeDeviceConfigurationProto::set_configuration_id(ArgT0&& arg0, ArgT... args) {
+ _impl_._has_bits_[0] |= 0x00000001u;
+ _impl_.configuration_id_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:onnx.NodeDeviceConfigurationProto.configuration_id)
+}
+inline std::string* NodeDeviceConfigurationProto::mutable_configuration_id() {
+  std::string* _s = _internal_mutable_configuration_id();
+  // @@protoc_insertion_point(field_mutable:onnx.NodeDeviceConfigurationProto.configuration_id)
+  return _s;
+}
+inline const std::string& NodeDeviceConfigurationProto::_internal_configuration_id() const {
+  return _impl_.configuration_id_.Get();
+}
+inline void NodeDeviceConfigurationProto::_internal_set_configuration_id(const std::string& value) {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.configuration_id_.Set(value, GetArenaForAllocation());
+}
+inline std::string* NodeDeviceConfigurationProto::_internal_mutable_configuration_id() {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  return _impl_.configuration_id_.Mutable(GetArenaForAllocation());
+}
+inline std::string* NodeDeviceConfigurationProto::release_configuration_id() {
+  // @@protoc_insertion_point(field_release:onnx.NodeDeviceConfigurationProto.configuration_id)
+  if (!_internal_has_configuration_id()) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  auto* p = _impl_.configuration_id_.Release();
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.configuration_id_.IsDefault()) {
+    _impl_.configuration_id_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  return p;
+}
+inline void NodeDeviceConfigurationProto::set_allocated_configuration_id(std::string* configuration_id) {
+  if (configuration_id != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  _impl_.configuration_id_.SetAllocated(configuration_id, GetArenaForAllocation());
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.configuration_id_.IsDefault()) {
+    _impl_.configuration_id_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:onnx.NodeDeviceConfigurationProto.configuration_id)
+}
+
+// repeated .onnx.ShardingSpecProto sharding_spec = 2;
+inline int NodeDeviceConfigurationProto::_internal_sharding_spec_size() const {
+  return _impl_.sharding_spec_.size();
+}
+inline int NodeDeviceConfigurationProto::sharding_spec_size() const {
+  return _internal_sharding_spec_size();
+}
+inline void NodeDeviceConfigurationProto::clear_sharding_spec() {
+  _impl_.sharding_spec_.Clear();
+}
+inline ::onnx::ShardingSpecProto* NodeDeviceConfigurationProto::mutable_sharding_spec(int index) {
+  // @@protoc_insertion_point(field_mutable:onnx.NodeDeviceConfigurationProto.sharding_spec)
+  return _impl_.sharding_spec_.Mutable(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::ShardingSpecProto >*
+NodeDeviceConfigurationProto::mutable_sharding_spec() {
+  // @@protoc_insertion_point(field_mutable_list:onnx.NodeDeviceConfigurationProto.sharding_spec)
+  return &_impl_.sharding_spec_;
+}
+inline const ::onnx::ShardingSpecProto& NodeDeviceConfigurationProto::_internal_sharding_spec(int index) const {
+  return _impl_.sharding_spec_.Get(index);
+}
+inline const ::onnx::ShardingSpecProto& NodeDeviceConfigurationProto::sharding_spec(int index) const {
+  // @@protoc_insertion_point(field_get:onnx.NodeDeviceConfigurationProto.sharding_spec)
+  return _internal_sharding_spec(index);
+}
+inline ::onnx::ShardingSpecProto* NodeDeviceConfigurationProto::_internal_add_sharding_spec() {
+  return _impl_.sharding_spec_.Add();
+}
+inline ::onnx::ShardingSpecProto* NodeDeviceConfigurationProto::add_sharding_spec() {
+  ::onnx::ShardingSpecProto* _add = _internal_add_sharding_spec();
+  // @@protoc_insertion_point(field_add:onnx.NodeDeviceConfigurationProto.sharding_spec)
+  return _add;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::ShardingSpecProto >&
+NodeDeviceConfigurationProto::sharding_spec() const {
+  // @@protoc_insertion_point(field_list:onnx.NodeDeviceConfigurationProto.sharding_spec)
+  return _impl_.sharding_spec_;
+}
+
+// optional int32 pipeline_stage = 3;
+inline bool NodeDeviceConfigurationProto::_internal_has_pipeline_stage() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000002u) != 0;
+  return value;
+}
+inline bool NodeDeviceConfigurationProto::has_pipeline_stage() const {
+  return _internal_has_pipeline_stage();
+}
+inline void NodeDeviceConfigurationProto::clear_pipeline_stage() {
+  _impl_.pipeline_stage_ = 0;
+  _impl_._has_bits_[0] &= ~0x00000002u;
+}
+inline int32_t NodeDeviceConfigurationProto::_internal_pipeline_stage() const {
+  return _impl_.pipeline_stage_;
+}
+inline int32_t NodeDeviceConfigurationProto::pipeline_stage() const {
+  // @@protoc_insertion_point(field_get:onnx.NodeDeviceConfigurationProto.pipeline_stage)
+  return _internal_pipeline_stage();
+}
+inline void NodeDeviceConfigurationProto::_internal_set_pipeline_stage(int32_t value) {
+  _impl_._has_bits_[0] |= 0x00000002u;
+  _impl_.pipeline_stage_ = value;
+}
+inline void NodeDeviceConfigurationProto::set_pipeline_stage(int32_t value) {
+  _internal_set_pipeline_stage(value);
+  // @@protoc_insertion_point(field_set:onnx.NodeDeviceConfigurationProto.pipeline_stage)
+}
+
+// -------------------------------------------------------------------
+
+// ShardingSpecProto
+
+// optional string tensor_name = 1;
+inline bool ShardingSpecProto::_internal_has_tensor_name() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  return value;
+}
+inline bool ShardingSpecProto::has_tensor_name() const {
+  return _internal_has_tensor_name();
+}
+inline void ShardingSpecProto::clear_tensor_name() {
+  _impl_.tensor_name_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const std::string& ShardingSpecProto::tensor_name() const {
+  // @@protoc_insertion_point(field_get:onnx.ShardingSpecProto.tensor_name)
+  return _internal_tensor_name();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void ShardingSpecProto::set_tensor_name(ArgT0&& arg0, ArgT... args) {
+ _impl_._has_bits_[0] |= 0x00000001u;
+ _impl_.tensor_name_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:onnx.ShardingSpecProto.tensor_name)
+}
+inline std::string* ShardingSpecProto::mutable_tensor_name() {
+  std::string* _s = _internal_mutable_tensor_name();
+  // @@protoc_insertion_point(field_mutable:onnx.ShardingSpecProto.tensor_name)
+  return _s;
+}
+inline const std::string& ShardingSpecProto::_internal_tensor_name() const {
+  return _impl_.tensor_name_.Get();
+}
+inline void ShardingSpecProto::_internal_set_tensor_name(const std::string& value) {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.tensor_name_.Set(value, GetArenaForAllocation());
+}
+inline std::string* ShardingSpecProto::_internal_mutable_tensor_name() {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  return _impl_.tensor_name_.Mutable(GetArenaForAllocation());
+}
+inline std::string* ShardingSpecProto::release_tensor_name() {
+  // @@protoc_insertion_point(field_release:onnx.ShardingSpecProto.tensor_name)
+  if (!_internal_has_tensor_name()) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  auto* p = _impl_.tensor_name_.Release();
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.tensor_name_.IsDefault()) {
+    _impl_.tensor_name_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  return p;
+}
+inline void ShardingSpecProto::set_allocated_tensor_name(std::string* tensor_name) {
+  if (tensor_name != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  _impl_.tensor_name_.SetAllocated(tensor_name, GetArenaForAllocation());
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.tensor_name_.IsDefault()) {
+    _impl_.tensor_name_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:onnx.ShardingSpecProto.tensor_name)
+}
+
+// repeated int64 device = 2;
+inline int ShardingSpecProto::_internal_device_size() const {
+  return _impl_.device_.size();
+}
+inline int ShardingSpecProto::device_size() const {
+  return _internal_device_size();
+}
+inline void ShardingSpecProto::clear_device() {
+  _impl_.device_.Clear();
+}
+inline int64_t ShardingSpecProto::_internal_device(int index) const {
+  return _impl_.device_.Get(index);
+}
+inline int64_t ShardingSpecProto::device(int index) const {
+  // @@protoc_insertion_point(field_get:onnx.ShardingSpecProto.device)
+  return _internal_device(index);
+}
+inline void ShardingSpecProto::set_device(int index, int64_t value) {
+  _impl_.device_.Set(index, value);
+  // @@protoc_insertion_point(field_set:onnx.ShardingSpecProto.device)
+}
+inline void ShardingSpecProto::_internal_add_device(int64_t value) {
+  _impl_.device_.Add(value);
+}
+inline void ShardingSpecProto::add_device(int64_t value) {
+  _internal_add_device(value);
+  // @@protoc_insertion_point(field_add:onnx.ShardingSpecProto.device)
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >&
+ShardingSpecProto::_internal_device() const {
+  return _impl_.device_;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >&
+ShardingSpecProto::device() const {
+  // @@protoc_insertion_point(field_list:onnx.ShardingSpecProto.device)
+  return _internal_device();
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >*
+ShardingSpecProto::_internal_mutable_device() {
+  return &_impl_.device_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedField< int64_t >*
+ShardingSpecProto::mutable_device() {
+  // @@protoc_insertion_point(field_mutable_list:onnx.ShardingSpecProto.device)
+  return _internal_mutable_device();
+}
+
+// repeated .onnx.IntIntListEntryProto index_to_device_group_map = 3;
+inline int ShardingSpecProto::_internal_index_to_device_group_map_size() const {
+  return _impl_.index_to_device_group_map_.size();
+}
+inline int ShardingSpecProto::index_to_device_group_map_size() const {
+  return _internal_index_to_device_group_map_size();
+}
+inline void ShardingSpecProto::clear_index_to_device_group_map() {
+  _impl_.index_to_device_group_map_.Clear();
+}
+inline ::onnx::IntIntListEntryProto* ShardingSpecProto::mutable_index_to_device_group_map(int index) {
+  // @@protoc_insertion_point(field_mutable:onnx.ShardingSpecProto.index_to_device_group_map)
+  return _impl_.index_to_device_group_map_.Mutable(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::IntIntListEntryProto >*
+ShardingSpecProto::mutable_index_to_device_group_map() {
+  // @@protoc_insertion_point(field_mutable_list:onnx.ShardingSpecProto.index_to_device_group_map)
+  return &_impl_.index_to_device_group_map_;
+}
+inline const ::onnx::IntIntListEntryProto& ShardingSpecProto::_internal_index_to_device_group_map(int index) const {
+  return _impl_.index_to_device_group_map_.Get(index);
+}
+inline const ::onnx::IntIntListEntryProto& ShardingSpecProto::index_to_device_group_map(int index) const {
+  // @@protoc_insertion_point(field_get:onnx.ShardingSpecProto.index_to_device_group_map)
+  return _internal_index_to_device_group_map(index);
+}
+inline ::onnx::IntIntListEntryProto* ShardingSpecProto::_internal_add_index_to_device_group_map() {
+  return _impl_.index_to_device_group_map_.Add();
+}
+inline ::onnx::IntIntListEntryProto* ShardingSpecProto::add_index_to_device_group_map() {
+  ::onnx::IntIntListEntryProto* _add = _internal_add_index_to_device_group_map();
+  // @@protoc_insertion_point(field_add:onnx.ShardingSpecProto.index_to_device_group_map)
+  return _add;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::IntIntListEntryProto >&
+ShardingSpecProto::index_to_device_group_map() const {
+  // @@protoc_insertion_point(field_list:onnx.ShardingSpecProto.index_to_device_group_map)
+  return _impl_.index_to_device_group_map_;
+}
+
+// repeated .onnx.ShardedDimProto sharded_dim = 4;
+inline int ShardingSpecProto::_internal_sharded_dim_size() const {
+  return _impl_.sharded_dim_.size();
+}
+inline int ShardingSpecProto::sharded_dim_size() const {
+  return _internal_sharded_dim_size();
+}
+inline void ShardingSpecProto::clear_sharded_dim() {
+  _impl_.sharded_dim_.Clear();
+}
+inline ::onnx::ShardedDimProto* ShardingSpecProto::mutable_sharded_dim(int index) {
+  // @@protoc_insertion_point(field_mutable:onnx.ShardingSpecProto.sharded_dim)
+  return _impl_.sharded_dim_.Mutable(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::ShardedDimProto >*
+ShardingSpecProto::mutable_sharded_dim() {
+  // @@protoc_insertion_point(field_mutable_list:onnx.ShardingSpecProto.sharded_dim)
+  return &_impl_.sharded_dim_;
+}
+inline const ::onnx::ShardedDimProto& ShardingSpecProto::_internal_sharded_dim(int index) const {
+  return _impl_.sharded_dim_.Get(index);
+}
+inline const ::onnx::ShardedDimProto& ShardingSpecProto::sharded_dim(int index) const {
+  // @@protoc_insertion_point(field_get:onnx.ShardingSpecProto.sharded_dim)
+  return _internal_sharded_dim(index);
+}
+inline ::onnx::ShardedDimProto* ShardingSpecProto::_internal_add_sharded_dim() {
+  return _impl_.sharded_dim_.Add();
+}
+inline ::onnx::ShardedDimProto* ShardingSpecProto::add_sharded_dim() {
+  ::onnx::ShardedDimProto* _add = _internal_add_sharded_dim();
+  // @@protoc_insertion_point(field_add:onnx.ShardingSpecProto.sharded_dim)
+  return _add;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::ShardedDimProto >&
+ShardingSpecProto::sharded_dim() const {
+  // @@protoc_insertion_point(field_list:onnx.ShardingSpecProto.sharded_dim)
+  return _impl_.sharded_dim_;
+}
+
+// -------------------------------------------------------------------
+
+// ShardedDimProto
+
+// optional int64 axis = 1;
+inline bool ShardedDimProto::_internal_has_axis() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  return value;
+}
+inline bool ShardedDimProto::has_axis() const {
+  return _internal_has_axis();
+}
+inline void ShardedDimProto::clear_axis() {
+  _impl_.axis_ = int64_t{0};
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline int64_t ShardedDimProto::_internal_axis() const {
+  return _impl_.axis_;
+}
+inline int64_t ShardedDimProto::axis() const {
+  // @@protoc_insertion_point(field_get:onnx.ShardedDimProto.axis)
+  return _internal_axis();
+}
+inline void ShardedDimProto::_internal_set_axis(int64_t value) {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.axis_ = value;
+}
+inline void ShardedDimProto::set_axis(int64_t value) {
+  _internal_set_axis(value);
+  // @@protoc_insertion_point(field_set:onnx.ShardedDimProto.axis)
+}
+
+// repeated .onnx.SimpleShardedDimProto simple_sharding = 2;
+inline int ShardedDimProto::_internal_simple_sharding_size() const {
+  return _impl_.simple_sharding_.size();
+}
+inline int ShardedDimProto::simple_sharding_size() const {
+  return _internal_simple_sharding_size();
+}
+inline void ShardedDimProto::clear_simple_sharding() {
+  _impl_.simple_sharding_.Clear();
+}
+inline ::onnx::SimpleShardedDimProto* ShardedDimProto::mutable_simple_sharding(int index) {
+  // @@protoc_insertion_point(field_mutable:onnx.ShardedDimProto.simple_sharding)
+  return _impl_.simple_sharding_.Mutable(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::SimpleShardedDimProto >*
+ShardedDimProto::mutable_simple_sharding() {
+  // @@protoc_insertion_point(field_mutable_list:onnx.ShardedDimProto.simple_sharding)
+  return &_impl_.simple_sharding_;
+}
+inline const ::onnx::SimpleShardedDimProto& ShardedDimProto::_internal_simple_sharding(int index) const {
+  return _impl_.simple_sharding_.Get(index);
+}
+inline const ::onnx::SimpleShardedDimProto& ShardedDimProto::simple_sharding(int index) const {
+  // @@protoc_insertion_point(field_get:onnx.ShardedDimProto.simple_sharding)
+  return _internal_simple_sharding(index);
+}
+inline ::onnx::SimpleShardedDimProto* ShardedDimProto::_internal_add_simple_sharding() {
+  return _impl_.simple_sharding_.Add();
+}
+inline ::onnx::SimpleShardedDimProto* ShardedDimProto::add_simple_sharding() {
+  ::onnx::SimpleShardedDimProto* _add = _internal_add_simple_sharding();
+  // @@protoc_insertion_point(field_add:onnx.ShardedDimProto.simple_sharding)
+  return _add;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::SimpleShardedDimProto >&
+ShardedDimProto::simple_sharding() const {
+  // @@protoc_insertion_point(field_list:onnx.ShardedDimProto.simple_sharding)
+  return _impl_.simple_sharding_;
+}
+
+// -------------------------------------------------------------------
+
+// SimpleShardedDimProto
+
+// int64 dim_value = 1;
+inline bool SimpleShardedDimProto::_internal_has_dim_value() const {
+  return dim_case() == kDimValue;
+}
+inline bool SimpleShardedDimProto::has_dim_value() const {
+  return _internal_has_dim_value();
+}
+inline void SimpleShardedDimProto::set_has_dim_value() {
+  _impl_._oneof_case_[0] = kDimValue;
+}
+inline void SimpleShardedDimProto::clear_dim_value() {
+  if (_internal_has_dim_value()) {
+    _impl_.dim_.dim_value_ = int64_t{0};
+    clear_has_dim();
+  }
+}
+inline int64_t SimpleShardedDimProto::_internal_dim_value() const {
+  if (_internal_has_dim_value()) {
+    return _impl_.dim_.dim_value_;
+  }
+  return int64_t{0};
+}
+inline void SimpleShardedDimProto::_internal_set_dim_value(int64_t value) {
+  if (!_internal_has_dim_value()) {
+    clear_dim();
+    set_has_dim_value();
+  }
+  _impl_.dim_.dim_value_ = value;
+}
+inline int64_t SimpleShardedDimProto::dim_value() const {
+  // @@protoc_insertion_point(field_get:onnx.SimpleShardedDimProto.dim_value)
+  return _internal_dim_value();
+}
+inline void SimpleShardedDimProto::set_dim_value(int64_t value) {
+  _internal_set_dim_value(value);
+  // @@protoc_insertion_point(field_set:onnx.SimpleShardedDimProto.dim_value)
+}
+
+// string dim_param = 2;
+inline bool SimpleShardedDimProto::_internal_has_dim_param() const {
+  return dim_case() == kDimParam;
+}
+inline bool SimpleShardedDimProto::has_dim_param() const {
+  return _internal_has_dim_param();
+}
+inline void SimpleShardedDimProto::set_has_dim_param() {
+  _impl_._oneof_case_[0] = kDimParam;
+}
+inline void SimpleShardedDimProto::clear_dim_param() {
+  if (_internal_has_dim_param()) {
+    _impl_.dim_.dim_param_.Destroy();
+    clear_has_dim();
+  }
+}
+inline const std::string& SimpleShardedDimProto::dim_param() const {
+  // @@protoc_insertion_point(field_get:onnx.SimpleShardedDimProto.dim_param)
+  return _internal_dim_param();
+}
+template <typename ArgT0, typename... ArgT>
+inline void SimpleShardedDimProto::set_dim_param(ArgT0&& arg0, ArgT... args) {
+  if (!_internal_has_dim_param()) {
+    clear_dim();
+    set_has_dim_param();
+    _impl_.dim_.dim_param_.InitDefault();
+  }
+  _impl_.dim_.dim_param_.Set( static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:onnx.SimpleShardedDimProto.dim_param)
+}
+inline std::string* SimpleShardedDimProto::mutable_dim_param() {
+  std::string* _s = _internal_mutable_dim_param();
+  // @@protoc_insertion_point(field_mutable:onnx.SimpleShardedDimProto.dim_param)
+  return _s;
+}
+inline const std::string& SimpleShardedDimProto::_internal_dim_param() const {
+  if (_internal_has_dim_param()) {
+    return _impl_.dim_.dim_param_.Get();
+  }
+  return ::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited();
+}
+inline void SimpleShardedDimProto::_internal_set_dim_param(const std::string& value) {
+  if (!_internal_has_dim_param()) {
+    clear_dim();
+    set_has_dim_param();
+    _impl_.dim_.dim_param_.InitDefault();
+  }
+  _impl_.dim_.dim_param_.Set(value, GetArenaForAllocation());
+}
+inline std::string* SimpleShardedDimProto::_internal_mutable_dim_param() {
+  if (!_internal_has_dim_param()) {
+    clear_dim();
+    set_has_dim_param();
+    _impl_.dim_.dim_param_.InitDefault();
+  }
+  return _impl_.dim_.dim_param_.Mutable(      GetArenaForAllocation());
+}
+inline std::string* SimpleShardedDimProto::release_dim_param() {
+  // @@protoc_insertion_point(field_release:onnx.SimpleShardedDimProto.dim_param)
+  if (_internal_has_dim_param()) {
+    clear_has_dim();
+    return _impl_.dim_.dim_param_.Release();
+  } else {
+    return nullptr;
+  }
+}
+inline void SimpleShardedDimProto::set_allocated_dim_param(std::string* dim_param) {
+  if (has_dim()) {
+    clear_dim();
+  }
+  if (dim_param != nullptr) {
+    set_has_dim_param();
+    _impl_.dim_.dim_param_.InitAllocated(dim_param, GetArenaForAllocation());
+  }
+  // @@protoc_insertion_point(field_set_allocated:onnx.SimpleShardedDimProto.dim_param)
+}
+
+// optional int64 num_shards = 3;
+inline bool SimpleShardedDimProto::_internal_has_num_shards() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  return value;
+}
+inline bool SimpleShardedDimProto::has_num_shards() const {
+  return _internal_has_num_shards();
+}
+inline void SimpleShardedDimProto::clear_num_shards() {
+  _impl_.num_shards_ = int64_t{0};
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline int64_t SimpleShardedDimProto::_internal_num_shards() const {
+  return _impl_.num_shards_;
+}
+inline int64_t SimpleShardedDimProto::num_shards() const {
+  // @@protoc_insertion_point(field_get:onnx.SimpleShardedDimProto.num_shards)
+  return _internal_num_shards();
+}
+inline void SimpleShardedDimProto::_internal_set_num_shards(int64_t value) {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.num_shards_ = value;
+}
+inline void SimpleShardedDimProto::set_num_shards(int64_t value) {
+  _internal_set_num_shards(value);
+  // @@protoc_insertion_point(field_set:onnx.SimpleShardedDimProto.num_shards)
+}
+
+inline bool SimpleShardedDimProto::has_dim() const {
+  return dim_case() != DIM_NOT_SET;
+}
+inline void SimpleShardedDimProto::clear_has_dim() {
+  _impl_._oneof_case_[0] = DIM_NOT_SET;
+}
+inline SimpleShardedDimProto::DimCase SimpleShardedDimProto::dim_case() const {
+  return SimpleShardedDimProto::DimCase(_impl_._oneof_case_[0]);
+}
 // -------------------------------------------------------------------
 
 // TrainingInfoProto
@@ -8136,6 +10002,221 @@ inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::FunctionProto >&
 ModelProto::functions() const {
   // @@protoc_insertion_point(field_list:onnx.ModelProto.functions)
   return _impl_.functions_;
+}
+
+// repeated .onnx.DeviceConfigurationProto configuration = 26;
+inline int ModelProto::_internal_configuration_size() const {
+  return _impl_.configuration_.size();
+}
+inline int ModelProto::configuration_size() const {
+  return _internal_configuration_size();
+}
+inline void ModelProto::clear_configuration() {
+  _impl_.configuration_.Clear();
+}
+inline ::onnx::DeviceConfigurationProto* ModelProto::mutable_configuration(int index) {
+  // @@protoc_insertion_point(field_mutable:onnx.ModelProto.configuration)
+  return _impl_.configuration_.Mutable(index);
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::DeviceConfigurationProto >*
+ModelProto::mutable_configuration() {
+  // @@protoc_insertion_point(field_mutable_list:onnx.ModelProto.configuration)
+  return &_impl_.configuration_;
+}
+inline const ::onnx::DeviceConfigurationProto& ModelProto::_internal_configuration(int index) const {
+  return _impl_.configuration_.Get(index);
+}
+inline const ::onnx::DeviceConfigurationProto& ModelProto::configuration(int index) const {
+  // @@protoc_insertion_point(field_get:onnx.ModelProto.configuration)
+  return _internal_configuration(index);
+}
+inline ::onnx::DeviceConfigurationProto* ModelProto::_internal_add_configuration() {
+  return _impl_.configuration_.Add();
+}
+inline ::onnx::DeviceConfigurationProto* ModelProto::add_configuration() {
+  ::onnx::DeviceConfigurationProto* _add = _internal_add_configuration();
+  // @@protoc_insertion_point(field_add:onnx.ModelProto.configuration)
+  return _add;
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField< ::onnx::DeviceConfigurationProto >&
+ModelProto::configuration() const {
+  // @@protoc_insertion_point(field_list:onnx.ModelProto.configuration)
+  return _impl_.configuration_;
+}
+
+// -------------------------------------------------------------------
+
+// DeviceConfigurationProto
+
+// optional string name = 1;
+inline bool DeviceConfigurationProto::_internal_has_name() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000001u) != 0;
+  return value;
+}
+inline bool DeviceConfigurationProto::has_name() const {
+  return _internal_has_name();
+}
+inline void DeviceConfigurationProto::clear_name() {
+  _impl_.name_.ClearToEmpty();
+  _impl_._has_bits_[0] &= ~0x00000001u;
+}
+inline const std::string& DeviceConfigurationProto::name() const {
+  // @@protoc_insertion_point(field_get:onnx.DeviceConfigurationProto.name)
+  return _internal_name();
+}
+template <typename ArgT0, typename... ArgT>
+inline PROTOBUF_ALWAYS_INLINE
+void DeviceConfigurationProto::set_name(ArgT0&& arg0, ArgT... args) {
+ _impl_._has_bits_[0] |= 0x00000001u;
+ _impl_.name_.Set(static_cast<ArgT0 &&>(arg0), args..., GetArenaForAllocation());
+  // @@protoc_insertion_point(field_set:onnx.DeviceConfigurationProto.name)
+}
+inline std::string* DeviceConfigurationProto::mutable_name() {
+  std::string* _s = _internal_mutable_name();
+  // @@protoc_insertion_point(field_mutable:onnx.DeviceConfigurationProto.name)
+  return _s;
+}
+inline const std::string& DeviceConfigurationProto::_internal_name() const {
+  return _impl_.name_.Get();
+}
+inline void DeviceConfigurationProto::_internal_set_name(const std::string& value) {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  _impl_.name_.Set(value, GetArenaForAllocation());
+}
+inline std::string* DeviceConfigurationProto::_internal_mutable_name() {
+  _impl_._has_bits_[0] |= 0x00000001u;
+  return _impl_.name_.Mutable(GetArenaForAllocation());
+}
+inline std::string* DeviceConfigurationProto::release_name() {
+  // @@protoc_insertion_point(field_release:onnx.DeviceConfigurationProto.name)
+  if (!_internal_has_name()) {
+    return nullptr;
+  }
+  _impl_._has_bits_[0] &= ~0x00000001u;
+  auto* p = _impl_.name_.Release();
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.name_.IsDefault()) {
+    _impl_.name_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  return p;
+}
+inline void DeviceConfigurationProto::set_allocated_name(std::string* name) {
+  if (name != nullptr) {
+    _impl_._has_bits_[0] |= 0x00000001u;
+  } else {
+    _impl_._has_bits_[0] &= ~0x00000001u;
+  }
+  _impl_.name_.SetAllocated(name, GetArenaForAllocation());
+#ifdef PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  if (_impl_.name_.IsDefault()) {
+    _impl_.name_.Set("", GetArenaForAllocation());
+  }
+#endif // PROTOBUF_FORCE_COPY_DEFAULT_STRING
+  // @@protoc_insertion_point(field_set_allocated:onnx.DeviceConfigurationProto.name)
+}
+
+// optional int32 num_devices = 2;
+inline bool DeviceConfigurationProto::_internal_has_num_devices() const {
+  bool value = (_impl_._has_bits_[0] & 0x00000002u) != 0;
+  return value;
+}
+inline bool DeviceConfigurationProto::has_num_devices() const {
+  return _internal_has_num_devices();
+}
+inline void DeviceConfigurationProto::clear_num_devices() {
+  _impl_.num_devices_ = 0;
+  _impl_._has_bits_[0] &= ~0x00000002u;
+}
+inline int32_t DeviceConfigurationProto::_internal_num_devices() const {
+  return _impl_.num_devices_;
+}
+inline int32_t DeviceConfigurationProto::num_devices() const {
+  // @@protoc_insertion_point(field_get:onnx.DeviceConfigurationProto.num_devices)
+  return _internal_num_devices();
+}
+inline void DeviceConfigurationProto::_internal_set_num_devices(int32_t value) {
+  _impl_._has_bits_[0] |= 0x00000002u;
+  _impl_.num_devices_ = value;
+}
+inline void DeviceConfigurationProto::set_num_devices(int32_t value) {
+  _internal_set_num_devices(value);
+  // @@protoc_insertion_point(field_set:onnx.DeviceConfigurationProto.num_devices)
+}
+
+// repeated string device = 3;
+inline int DeviceConfigurationProto::_internal_device_size() const {
+  return _impl_.device_.size();
+}
+inline int DeviceConfigurationProto::device_size() const {
+  return _internal_device_size();
+}
+inline void DeviceConfigurationProto::clear_device() {
+  _impl_.device_.Clear();
+}
+inline std::string* DeviceConfigurationProto::add_device() {
+  std::string* _s = _internal_add_device();
+  // @@protoc_insertion_point(field_add_mutable:onnx.DeviceConfigurationProto.device)
+  return _s;
+}
+inline const std::string& DeviceConfigurationProto::_internal_device(int index) const {
+  return _impl_.device_.Get(index);
+}
+inline const std::string& DeviceConfigurationProto::device(int index) const {
+  // @@protoc_insertion_point(field_get:onnx.DeviceConfigurationProto.device)
+  return _internal_device(index);
+}
+inline std::string* DeviceConfigurationProto::mutable_device(int index) {
+  // @@protoc_insertion_point(field_mutable:onnx.DeviceConfigurationProto.device)
+  return _impl_.device_.Mutable(index);
+}
+inline void DeviceConfigurationProto::set_device(int index, const std::string& value) {
+  _impl_.device_.Mutable(index)->assign(value);
+  // @@protoc_insertion_point(field_set:onnx.DeviceConfigurationProto.device)
+}
+inline void DeviceConfigurationProto::set_device(int index, std::string&& value) {
+  _impl_.device_.Mutable(index)->assign(std::move(value));
+  // @@protoc_insertion_point(field_set:onnx.DeviceConfigurationProto.device)
+}
+inline void DeviceConfigurationProto::set_device(int index, const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  _impl_.device_.Mutable(index)->assign(value);
+  // @@protoc_insertion_point(field_set_char:onnx.DeviceConfigurationProto.device)
+}
+inline void DeviceConfigurationProto::set_device(int index, const char* value, size_t size) {
+  _impl_.device_.Mutable(index)->assign(
+    reinterpret_cast<const char*>(value), size);
+  // @@protoc_insertion_point(field_set_pointer:onnx.DeviceConfigurationProto.device)
+}
+inline std::string* DeviceConfigurationProto::_internal_add_device() {
+  return _impl_.device_.Add();
+}
+inline void DeviceConfigurationProto::add_device(const std::string& value) {
+  _impl_.device_.Add()->assign(value);
+  // @@protoc_insertion_point(field_add:onnx.DeviceConfigurationProto.device)
+}
+inline void DeviceConfigurationProto::add_device(std::string&& value) {
+  _impl_.device_.Add(std::move(value));
+  // @@protoc_insertion_point(field_add:onnx.DeviceConfigurationProto.device)
+}
+inline void DeviceConfigurationProto::add_device(const char* value) {
+  GOOGLE_DCHECK(value != nullptr);
+  _impl_.device_.Add()->assign(value);
+  // @@protoc_insertion_point(field_add_char:onnx.DeviceConfigurationProto.device)
+}
+inline void DeviceConfigurationProto::add_device(const char* value, size_t size) {
+  _impl_.device_.Add()->assign(reinterpret_cast<const char*>(value), size);
+  // @@protoc_insertion_point(field_add_pointer:onnx.DeviceConfigurationProto.device)
+}
+inline const ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string>&
+DeviceConfigurationProto::device() const {
+  // @@protoc_insertion_point(field_list:onnx.DeviceConfigurationProto.device)
+  return _impl_.device_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::RepeatedPtrField<std::string>*
+DeviceConfigurationProto::mutable_device() {
+  // @@protoc_insertion_point(field_mutable_list:onnx.DeviceConfigurationProto.device)
+  return &_impl_.device_;
 }
 
 // -------------------------------------------------------------------
@@ -11982,6 +14063,18 @@ FunctionProto::metadata_props() const {
 #ifdef __GNUC__
   #pragma GCC diagnostic pop
 #endif  // __GNUC__
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
+// -------------------------------------------------------------------
+
 // -------------------------------------------------------------------
 
 // -------------------------------------------------------------------
