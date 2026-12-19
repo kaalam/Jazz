@@ -13,4 +13,5 @@ dynamic_analysis_reports/
 static_analysis_reports/
 _tags_/
 AGENTS.md
+steering/
 .agents/
