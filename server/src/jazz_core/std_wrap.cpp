@@ -35,15 +35,16 @@
 // #include <stl_whatever>
 
 
-#include "src/jazz_bebop/objects.h"
+#include "src/jazz_core/std_wrap.h"
 
 
-namespace jazz_bebop
+namespace jazz_core
 {
 
+// This is header-only
 
-} // namespace jazz_bebop
+} // namespace jazz_core
 
 #if defined CATCH_TEST
-#include "src/jazz_bebop/tests/test_objects.ctest"
+#include "src/jazz_core/tests/test_std_wrap.ctest"
 #endif

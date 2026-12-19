@@ -32,10 +32,10 @@
 */
 
 
-#include "src/jazz_bebop/core.h"
+#include "src/jazz_core/core.h"
 
 
-namespace jazz_bebop
+namespace jazz_core
 {
 
 using namespace jazz_elements;
@@ -81,10 +81,9 @@ pChar const Core::id() {
 */
 StatusCode Core::start() {
 
-	int ret = BaseAPI::start();	// This initializes the one-shot functionality.
+	int ret = BaseAPI::start();
 
-	if (ret != SERVICE_NO_ERROR)
-		return ret;
+	if (ret != SERVICE_NO_ERROR) return ret;
 
 //TODO: Implement Core::start()
 
@@ -111,10 +110,8 @@ StatusCode Core::shut_down() {
 */
 void Core::base_names(BaseNames &base_names) {
 
-	base_names["bop"]	  = this;	// The bop-25 compiler
-	base_names["bebop"]	  = this;	// The bop-25 compiler
-	base_names["compile"] = this;	// The default compiler (in case there are more than one languages)
-	base_names["onnx"]	  = this;	// Run from object
+	base_names["runtime"] = this;	// Manage onnxruntime sessions and run
+	base_names["onnx"]	  = this;	// Manage onnx pipelines assemble and disassemble
 }
 
 
@@ -265,14 +262,15 @@ StatusCode Core::modify(Locator &function, pTuple p_args) {
 	return SERVICE_NOT_IMPLEMENTED;
 }
 
+
 #ifdef CATCH_TEST
 
 Core COR(&LOGGER, &CONFIG, &CHN, &VOL, &PER);
 
 #endif
 
-} // namespace jazz_bebop
+} // namespace jazz_core
 
 #if defined CATCH_TEST
-#include "src/jazz_bebop/tests/test_core.ctest"
+#include "src/jazz_core/tests/test_core.ctest"
 #endif

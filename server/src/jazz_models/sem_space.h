@@ -32,7 +32,7 @@
 */
 
 
-#include "src/jazz_models/concept.h"
+#include "src/jazz_models/data_space.h"
 
 #if defined CATCH_TEST
 #ifndef INCLUDED_JAZZ_CATCH2
@@ -57,9 +57,16 @@ namespace jazz_models
 
 /** \brief SemSpace: A Fields for Concepts.
 */
-class SemSpace : public Space {
+class SemSpace : public DataSpace {
 
 	public:
+
+	public:
+
+		SemSpace(pBaseAPI p_owner);
+		~SemSpace();
+
+		std::map<stdName, std::string> self;	///< An attribute that is a map of names to other Spaces or strings.
 
 		// SemSpace(pBaseAPI api);
 

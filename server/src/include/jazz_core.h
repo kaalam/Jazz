@@ -7,11 +7,11 @@
 
 	2. BBVA - Jazz: A lightweight analytical web server for data-driven applications.
 
-      Copyright 2016-2017 Banco Bilbao Vizcaya Argentaria, S.A.
+	  Copyright 2016-2017 Banco Bilbao Vizcaya Argentaria, S.A.
 
-      This product includes software developed at
+	  This product includes software developed at
 
-      BBVA (https://www.bbva.com/)
+	  BBVA (https://www.bbva.com/)
 
 	3. LMDB, Copyright 2011-2017 Howard Chu, Symas Corp. All rights reserved.
 
@@ -32,27 +32,25 @@
 */
 
 
-// This is a double inclusion! It is required for VSCode' Intellisense to work properly. This file is itself included in the
-// .cpp file of the same name for unit testing. It has no effect on compilation.
-#pragma once
-#include "src/jazz_bebop/objects.h"
+#include "src/include/jazz_elements.h"
 
 
-using namespace jazz_bebop;
+#ifndef INCLUDED_JAZZ_CORE
+#define INCLUDED_JAZZ_CORE
 
 
-// Tests
-// -----
+/** \brief The namespace with anything required for ONNX runtime execution running inside Jazz: BaseAPI, Snippet and Core.
 
-SCENARIO("Testing objects") {
+This is the namespace is above (includes) jazz_elements and allows access to any Container in jazz_elements, via a BaseAPI.
+It separates the execution from the compilation which happen in the namespace jazz_bebop.
+*/
 
-//TODO: Write tests for this!
 
-	GIVEN("Something") {
-		WHEN("someone looks at it") {
-			THEN("it breaks") {
-				REQUIRE(2 > 1);
-			}
-		}
-	}
-}
+#include "src/jazz_core/base_api.h"
+#include "src/jazz_core/std_wrap.h"
+#include "src/jazz_core/opcodes.h"
+#include "src/jazz_core/snippet.h"
+#include "src/jazz_core/core.h"
+
+
+#endif // ifndef INCLUDED_JAZZ_CORE

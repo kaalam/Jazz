@@ -32,7 +32,7 @@
 */
 
 
-#include "src/jazz_bebop/bop.h"
+#include "src/jazz_bebop/bebop.h"
 
 
 //TODO: All this Fields idea is obsolete. The Fields server is just a Space, but the function is still needed.
@@ -122,13 +122,80 @@ namespace jazz_bebop
 
 	\param a_logger		A pointer to the logger.
 	\param a_config		A pointer to the configuration.
+	\param a_channels	A pointer to the Channels container.
+	\param a_volatile	A pointer to the Volatile container.
+	\param a_persisted	A pointer to the Persisted container.
+	\param a_core		A pointer to the Core container.
 */
-Bop::Bop(pLogger a_logger, pConfigFile a_config) : Service(a_logger, a_config), opcodes(a_logger, a_config) {}
+Bebop::Bebop(pLogger a_logger, pConfigFile a_config, pChannels a_channels, pVolatile a_volatile, pPersisted a_persisted, pCore a_core)
+	: BaseAPI(a_logger, a_config, a_channels, a_volatile, a_persisted) {
 
-Bop::~Bop() {}
+	p_core = a_core;
+}
+
+Bebop::~Bebop() {}
+
+/** Return object ID.
+
+	\return A string identifying the object that is especially useful to track uplifts and versions.
+*/
+pChar const Bebop::id() {
+    static char arr[] = "Bebop from Jazz-" JAZZ_VERSION;
+    return arr;
+}
+
+
+/** Starts the ModelsAPI service
+
+	\return SERVICE_NO_ERROR if successful, an error code otherwise.
+*/
+StatusCode Bebop::start() {
+
+	int ret = BaseAPI::start();
+
+	if (ret != SERVICE_NO_ERROR)
+		return ret;
+
+	if (!set_base_server_names(p_core))
+		return SERVICE_ERROR_STARTING;
+
+	return SERVICE_NO_ERROR;
+}
+
+
+/** Shuts down the ModelsAPI Service
+
+	\return SERVICE_NO_ERROR if successful, an error code otherwise.
+*/
+StatusCode Bebop::shut_down() {
+
+//TODO: Implement Bebop::shut_down()
+
+	return BaseAPI::shut_down();
+}
+
+
+/** Add the base names for this Bebop.
+
+	\param base_names	A BaseNames map passed by reference to which the base names of this object are added by this call.
+
+*/
+void Bebop::base_names(BaseNames &base_names) {
+
+	base_names["bop"]	  = this;	// The bop-25 compiler
+	base_names["bebop"]	  = this;	// The bop-25 compiler
+	base_names["compile"] = this;	// The default compiler (in case there are more than one languages)
+}
+
+
+#ifdef CATCH_TEST
+
+Bebop BOP(&LOGGER, &CONFIG, &CHN, &VOL, &PER, &COR);
+
+#endif
 
 } // namespace jazz_bebop
 
 #if defined CATCH_TEST
-#include "src/jazz_bebop/tests/test_bop.ctest"
+#include "src/jazz_bebop/tests/test_bebop.ctest"
 #endif

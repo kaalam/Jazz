@@ -32,7 +32,7 @@
 */
 
 
-#include "src/jazz_bebop/snippet.h"
+#include "src/jazz_core/snippet.h"
 
 #if defined CATCH_TEST
 #ifndef INCLUDED_JAZZ_CATCH2
@@ -48,16 +48,12 @@
 #define INCLUDED_JAZZ_BEBOP_CORE
 
 
-//TODO: Design Compiler relations with the services it owns, especially Fields/Snippets and how Core uses it.
-//TODO: Design Core how it connects to API and uses everything else.
-
-
 /** \brief Core: The execution unit is now a wrapper around onnx-runtime.
 
 A core is not a service, it is stored in a Bop API.
 */
 
-namespace jazz_bebop
+namespace jazz_core
 {
 
 using namespace jazz_elements;
@@ -106,7 +102,7 @@ class Core : public BaseAPI {
 		StatusCode start	();
 		StatusCode shut_down();
 
-		void base_names(BaseNames &base_names);
+		virtual void base_names(BaseNames &base_names);
 
 		// API Container interface: (see docstring)
 
@@ -168,6 +164,6 @@ extern Core COR;
 
 #endif
 
-} // namespace jazz_bebop
+} // namespace jazz_core
 
 #endif // ifndef INCLUDED_JAZZ_BEBOP_CORE

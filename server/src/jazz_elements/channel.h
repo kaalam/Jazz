@@ -106,6 +106,8 @@ namespace jazz_elements
 #define TRIGGER_FAIL_ZMQ				(1u << 22)		///< Trigger a failure in zmq to test error handling.
 #define TRIGGER_FAIL_BASH				(1u << 23)		///< Trigger a failure in bash to test error handling.
 
+#define TRIGGER_FAKE_FORWARD_SUCCESS	(1u << 24)		///< Fake a successful forward_get without a cluster.
+
 /// A map for defining http config names
 typedef std::map<int, String>	MapIS;
 
@@ -287,7 +289,7 @@ class Channels : public Container {
 
 		// Support for container names in the BaseAPI .base_names()
 
-		void base_names(BaseNames &base_names);
+		virtual void base_names(BaseNames &base_names);
 
 		// Public config variables
 
@@ -434,8 +436,10 @@ class Channels : public Container {
 			} else if ((mode & WRITE_AS_FULL_BLOCK) && (p_blk->cell_type != CELL_TYPE_INDEX)) {
 				put_buff.to_send = p_blk->total_bytes;
 				put_buff.p_base  = (uint8_t *) p_blk;
-			} else
+			} else {
+				curl_easy_cleanup(curl);
 				return SERVICE_ERROR_WRONG_ARGUMENTS;
+			}
 
 			curl_easy_setopt(curl, CURLOPT_URL, url);
 			curl_easy_setopt(curl, CURLOPT_VERBOSE, 0);

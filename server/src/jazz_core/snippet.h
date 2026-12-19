@@ -32,7 +32,7 @@
 */
 
 
-#include "src/jazz_bebop/opcodes.h"
+#include "src/jazz_core/opcodes.h"
 
 #if defined CATCH_TEST
 #ifndef INCLUDED_JAZZ_CATCH2
@@ -48,16 +48,19 @@
 #define INCLUDED_JAZZ_BEBOP_SNIPPET
 
 
-/** \brief A Concept ancestor that contains both the source and the object code
+/** \brief A tuple containing: obj (the onnx object), links (how data is possibly stored) and asm (a source in onnx opcodes).
 
-A Snippet is an object that can do both forward (compile) and reverse engineering (decompile) between compilable Bop and an onnx file.
-It supports a number of serializations to and from Jazz Blocks. It forms the minimal unit of what can be run.
+//TODO: Refactor 1: Snippet: A tuple containing: obj, links and asm.
+//TODO: Refactor 2: Snippet has constructors, Unlike Tuple they can resize with the help of a pBaseAPI
+// 	- pBaseAPI: Creates an empty Snippet
+// 	- pBaseAPI + obj: Creates from an onnx object
+// 	- pBaseAPI + links + asm: Creates from source
 
 */
 
 //TODO: Synchronize http://localhost:8888/jazz_reference/api_ref_core.html (Erase this only when Core is done.)
 
-namespace jazz_bebop
+namespace jazz_core
 {
 
 /** The kind of a Snippet
@@ -183,6 +186,6 @@ class Snippet : public Tuple {
 };
 typedef Snippet *pSnippet;		///< A pointer to a Snippet
 
-} // namespace jazz_bebop
+} // namespace jazz_core
 
 #endif // ifndef INCLUDED_JAZZ_BEBOP_SNIPPET

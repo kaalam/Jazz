@@ -64,7 +64,13 @@ class ModelsAPI : public BaseAPI {
 
 	public:
 
-		ModelsAPI(pLogger a_logger, pConfigFile a_config, pChannels a_channels, pVolatile a_volatile, pPersisted a_persisted, pCore a_core);
+		ModelsAPI(pLogger	  a_logger,
+				  pConfigFile a_config,
+				  pChannels	  a_channels,
+				  pVolatile	  a_volatile,
+				  pPersisted  a_persisted,
+				  pCore		  a_core,
+				  pBebop	  a_bebop);
 	   ~ModelsAPI();
 
 		virtual pChar const id();
@@ -72,12 +78,19 @@ class ModelsAPI : public BaseAPI {
 		StatusCode start	();
 		StatusCode shut_down();
 
-		void base_names(BaseNames &base_names);
+		virtual void base_names(BaseNames &base_names);
 
 		// API Container interface
 
 		virtual StatusCode get (pTransaction  &p_txn,
 								ApiQueryState &what);
+
+#ifndef CATCH_TEST
+	private:
+#endif
+
+		pCore  p_core;		///< A pointer to the Core container
+		pBebop p_bebop;		///< A pointer to the Bebop compiler
 };
 typedef ModelsAPI *pModelsAPI;	///< A pointer to a ModelsAPI
 

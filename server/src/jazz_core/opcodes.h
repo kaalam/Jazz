@@ -32,7 +32,7 @@
 */
 
 
-#include "src/jazz_bebop/space.h"
+#include "src/jazz_core/std_wrap.h"
 #include "src/onnx_proto/onnx.pb.h"
 #include "onnxruntime_c_api.h"
 
@@ -51,11 +51,8 @@
 
 
 /** \brief In Bop-25, opcodes are onnx-runtime operations.
-
-//TODO: OpCode is not a Service!
-
 */
-namespace jazz_bebop
+namespace jazz_core
 {
 
 /** \brief A type definition for tensors across all the technologies: Jazz native, ONNX protocol buffer and ONNX runtime.
@@ -257,9 +254,10 @@ class OpCodes : public Service {
 		int op_vers_current = 0;						///< The opset version in use, set by set_opset_version() or op_vers_latest.
 		OnnxOpCodeDict opcodes_idx = {};				///< The index to the opcodes.
 		OnnxOpCodes	opcodes = {};						///< The opcodes parsed as binary objects.
+		int log_error_level = LOG_ERROR;				///< The log level to silence it in tests
 };
 typedef OpCodes *pOpCodes;		///< A pointer to an OpCodes object
 
-} // namespace jazz_bebop
+} // namespace jazz_core
 
 #endif // ifndef INCLUDED_JAZZ_BEBOP_OPCODES

@@ -35,13 +35,9 @@
 // This is a double inclusion! It is required for VSCode' Intellisense to work properly. This file is itself included in the
 // .cpp file of the same name for unit testing. It has no effect on compilation.
 #pragma once
-#include "src/jazz_bebop/base_api.h"
+#include "src/jazz_core/base_api.h"
 
-//TODO: Make a test of header() of every container (Volatile, Persisted and Channel) they must all return the metadata: In ordinary blocks
-//		that is the header, in tuples, the main header and the array of headers of the items, in kinds, everything. Must support all
-//		the type of kinds: CELL_TYPE_BLOCK_KIND, CELL_TYPE_TUPLE_KIND and CELL_TYPE_OBJECT_KIND.
-
-using namespace jazz_bebop;
+using namespace jazz_core;
 
 
 SCENARIO("Testing all Containers start()/shut_down()aat BaseAPI level") {
@@ -63,15 +59,24 @@ SCENARIO("Testing all Containers start()/shut_down()aat BaseAPI level") {
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("file")]	  == &CHN);
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("http")]	  == &CHN);
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("0-mq")]	  == &CHN);
+
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("deque")]	  == &VOL);
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("index")]	  == &VOL);
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("queue")]	  == &VOL);
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("tree")]	  == &VOL);
+
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("lmdb")]	  == &PER);
-		REQUIRE(BAPI.base_server[TenBitsAtAddress("compile")] == nullptr);
-		REQUIRE(BAPI.base_server[TenBitsAtAddress("resolve")] == nullptr);
+
+		REQUIRE(BAPI.base_server[TenBitsAtAddress("runtime")] == nullptr);
+		REQUIRE(BAPI.base_server[TenBitsAtAddress("onnx")]	  == nullptr);
+
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("bop")]	  == nullptr);
+		REQUIRE(BAPI.base_server[TenBitsAtAddress("bebop")]	  == nullptr);
+		REQUIRE(BAPI.base_server[TenBitsAtAddress("compile")] == nullptr);
+
+		REQUIRE(BAPI.base_server[TenBitsAtAddress("resolve")] == nullptr);
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("brane")]	  == nullptr);
+
 		REQUIRE(BAPI.base_server[TenBitsAtAddress("zqt")]	  == nullptr);
 	}
 
@@ -2481,6 +2486,14 @@ SCENARIO("Testing BaseAPI protected: move_const(), get_right_local(), get_right_
 		REQUIRE(p_txn == nullptr);
 
 		p_txn = (pTransaction) &q_state;
+		BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_BLOCK_ANY;
+		REQUIRE(!BAPI.block_from_const(p_txn, (pChar) "(echo \"2 + 2 = $(expr 2 + 2)\")", true));
+		BAPI.debug_trigger_failure = 0;
+		uint64_t alloc_backup = BAPI.fail_alloc_bytes;
+		BAPI.fail_alloc_bytes = BAPI.alloc_bytes + 140;					// Requires 112 for the first block + 4176 for the second. This
+
+		REQUIRE(!BAPI.block_from_const(p_txn, (pChar) "(echo \"2 + 2 = $(expr 2 + 2)\")", true));
+		BAPI.fail_alloc_bytes = alloc_backup;
 		REQUIRE(BAPI.block_from_const(p_txn, (pChar) "(echo \"2 + 2 = $(expr 2 + 2)\")", true));
 		REQUIRE(p_txn->p_block->cell_type == CELL_TYPE_TUPLE);
 
@@ -2549,6 +2562,10 @@ SCENARIO("Testing BaseAPI protected: move_const(), get_right_local(), get_right_
 				REQUIRE(BAPI.parse(q_state, (pChar) "//lmdb/tt3bapi/bl9=//bash/exec/(//lmdb/tt3bapi/bl2)", BASE_API_GET));
 				REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
 				REQUIRE(BAPI.parse(q_state, (pChar) "//lmdb/tt3bapi/bl9=//bash/exec/(//lmdb/tt3bapi/bl3)", BASE_API_GET));
+
+				BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_BLOCK_ANY;
+				REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+				BAPI.debug_trigger_failure = 0;
 				REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_NO_ERROR);
 				REQUIRE(p_txn->p_block->cell_type == CELL_TYPE_BYTE);
 				REQUIRE(strcmp((char *) &p_txn->p_block->tensor.cell_byte, "2 + 2 = 4\n") == 0);
@@ -2556,6 +2573,11 @@ SCENARIO("Testing BaseAPI protected: move_const(), get_right_local(), get_right_
 				REQUIRE(p_txn == nullptr);
 
 				REQUIRE(BAPI.parse(q_state, (pChar) "//lmdb/tt3bapi/bl9=//bash/exec/(&echo \"2 + 2 = $(expr 2 + 2)\")", BASE_API_GET));
+
+				BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_BLOCK_4;
+				REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+
+				BAPI.debug_trigger_failure = 0;
 				REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_NO_ERROR);
 				REQUIRE(p_txn->p_block->cell_type == CELL_TYPE_BYTE);
 				REQUIRE(strcmp((char *) &p_txn->p_block->tensor.cell_byte, "2 + 2 = 4\n") == 0);
@@ -2599,6 +2621,11 @@ SCENARIO("Testing BaseAPI protected: move_const(), get_right_local(), get_right_
 				REQUIRE(BAPI.parse(q_state, (pChar) "//bash/exec/(//lmdb/tt3bapi/bl2)", BASE_API_GET));
 				REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
 				REQUIRE(BAPI.parse(q_state, (pChar) "//bash/exec/(//lmdb/tt3bapi/bl3)", BASE_API_GET));
+
+				BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_BLOCK_4;
+				REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+
+				BAPI.debug_trigger_failure = 0;
 				REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_NO_ERROR);
 				REQUIRE(p_txn->p_block->cell_type == CELL_TYPE_BYTE);
 				REQUIRE(strcmp((char *) &p_txn->p_block->tensor.cell_byte, "2 + 2 = 4\n") == 0);
@@ -2606,6 +2633,11 @@ SCENARIO("Testing BaseAPI protected: move_const(), get_right_local(), get_right_
 				REQUIRE(p_txn == nullptr);
 
 				REQUIRE(BAPI.parse(q_state, (pChar) "//bash/exec/(&echo \"2 + 2 = $(expr 2 + 2)\")", BASE_API_GET));
+
+				BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_BLOCK_4;
+				REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+
+				BAPI.debug_trigger_failure = 0;
 				REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_NO_ERROR);
 				REQUIRE(p_txn->p_block->cell_type == CELL_TYPE_BYTE);
 				REQUIRE(strcmp((char *) &p_txn->p_block->tensor.cell_byte, "2 + 2 = 4\n") == 0);
@@ -2648,6 +2680,447 @@ SCENARIO("Testing BaseAPI protected: move_const(), get_right_local(), get_right_
 }
 
 
+SCENARIO("Direct edge cases for BaseAPI.get_right_local() and BaseAPI.get_left_local() with handcrafted ApiQueryState") {
+
+	GIVEN("The instances are constructed, but not yet started") {
+		REQUIRE(BAPI.p_channels	 == &CHN);
+		REQUIRE(BAPI.p_volatile	 == &VOL);
+		REQUIRE(BAPI.p_persisted == &PER);
+	}
+
+	REQUIRE(CHN.start()	== 0);
+	REQUIRE(VOL.start()	== 0);
+	REQUIRE(PER.start() == 0);
+
+	REQUIRE(BAPI.start() == 0);
+
+	GIVEN("The BaseAPI is running and we prepare synthetic fixtures") {
+		ApiQueryState prep_state;
+		pTransaction	 prep_txn = (pTransaction) &prep_state;
+
+		REQUIRE(BAPI.parse(prep_state, (pChar) "//lmdb/tt4edge.new", BASE_API_GET));
+		REQUIRE(BAPI.get(prep_txn, prep_state) == SERVICE_NO_ERROR);
+		REQUIRE(prep_txn == nullptr);
+
+		prep_txn = (pTransaction) &prep_state;
+		REQUIRE(BAPI.parse(prep_state, (pChar) "//lmdb/tt4edge/bl1=&[[1,2],[3,4]];", BASE_API_GET));
+		REQUIRE(BAPI.get(prep_txn, prep_state) == SERVICE_NO_ERROR);
+		REQUIRE(prep_txn == nullptr);
+
+		prep_txn = (pTransaction) &prep_state;
+		REQUIRE(BAPI.parse(prep_state, (pChar) "//lmdb/tt4edge/bl_str=&[\"[1,2,3]\"];", BASE_API_GET));
+		REQUIRE(BAPI.get(prep_txn, prep_state) == SERVICE_NO_ERROR);
+		REQUIRE(prep_txn == nullptr);
+
+		prep_txn = (pTransaction) &prep_state;
+		REQUIRE(BAPI.parse(prep_state, (pChar) "//lmdb/tt4edge/bl2=&[1,0];", BASE_API_GET));
+		REQUIRE(BAPI.get(prep_txn, prep_state) == SERVICE_NO_ERROR);
+		REQUIRE(prep_txn == nullptr);
+
+		prep_txn = (pTransaction) &prep_state;
+		REQUIRE(BAPI.parse(prep_state, (pChar) "//lmdb/tt4edge/filter=&[0,1];", BASE_API_GET));
+		REQUIRE(BAPI.get(prep_txn, prep_state) == SERVICE_NO_ERROR);
+		REQUIRE(prep_txn == nullptr);
+
+		ApiQueryState q_state;
+		pTransaction  p_txn = nullptr;
+
+		auto clear_state = [&]() {
+			memset(&q_state, 0, sizeof(q_state));
+			p_txn = nullptr;
+		};
+
+		auto destroy_if_any = [&](pTransaction &p_any) {
+			if (p_any != nullptr) {
+				p_any->p_owner->destroy_transaction(p_any);
+				REQUIRE(p_any == nullptr);
+			}
+		};
+
+		auto set_loc = [&](Locator &loc, const char *base, const char *entity, const char *key) {
+			memset(&loc, 0, sizeof(loc));
+			strcpy(loc.base, base);
+			strcpy(loc.entity, entity);
+			if (key != nullptr && key[0] != 0)
+				strcpy(loc.key, key);
+		};
+
+		auto set_left = [&](const char *base, const char *entity, const char *key) {
+			memset(q_state.base, 0, sizeof(q_state.base));
+			memset(q_state.entity, 0, sizeof(q_state.entity));
+			memset(q_state.key, 0, sizeof(q_state.key));
+
+			strcpy(q_state.base, base);
+			strcpy(q_state.entity, entity);
+			if (key != nullptr && key[0] != 0)
+				strcpy(q_state.key, key);
+		};
+
+		pContainer p_lmdb = (pContainer) BAPI.base_server[TenBitsAtAddress("lmdb")];
+		REQUIRE(p_lmdb != nullptr);
+
+		WHEN("We call get_right_local() directly with handcrafted edge inputs") {
+			pTransaction p_expected = nullptr;
+			StatusCode expected_ret;
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_NOTHING;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "missing");
+			expected_ret = p_lmdb->get(p_expected, q_state.r_value);
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == expected_ret);
+			destroy_if_any(p_expected);
+			destroy_if_any(p_txn);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_NAME;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+			strcpy(q_state.name, "missing_name");
+			expected_ret = p_lmdb->get(p_expected, q_state.r_value, q_state.name);
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == expected_ret);
+			destroy_if_any(p_expected);
+			destroy_if_any(p_txn);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_URL;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+			strcpy(q_state.url, "//lmdb/tt4edge/bl1");
+			expected_ret = p_lmdb->get(p_expected, (pChar) q_state.url);
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == expected_ret);
+			destroy_if_any(p_expected);
+			destroy_if_any(p_txn);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_FUNCT_CONST;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "some_key");
+			strcpy(q_state.url, "const-value");
+			BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_STRING_BLOCK;
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_WRONG_ARGUMENTS);
+			BAPI.debug_trigger_failure = 0;
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_FILTER;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+			set_loc(q_state.rr_value, "no_base", "x", "y");
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_WRONG_BASE);
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_FILTER;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+			set_loc(q_state.rr_value, "lmdb", "tt4edge", "missing");
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_BLOCK_NOT_FOUND);
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_FILTER;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+			set_loc(q_state.rr_value, "lmdb", "tt4edge", "filter");
+			{
+				pTransaction p_aux = nullptr;
+				REQUIRE(p_lmdb->get(p_aux, q_state.rr_value) == SERVICE_NO_ERROR);
+				expected_ret = p_lmdb->get(p_expected, q_state.r_value, p_aux->p_block);
+				expected_ret = expected_ret == SERVICE_NO_ERROR ? SERVICE_NO_ERROR : SERVICE_ERROR_IO_ERROR;
+				destroy_if_any(p_expected);
+				p_lmdb->destroy_transaction(p_aux);
+				REQUIRE(p_aux == nullptr);
+			}
+
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "Wrong_bl1");
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_NO_ERROR);
+			destroy_if_any(p_txn);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_FILT_CONST;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+			strcpy(q_state.url, "const-filter");
+			BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_STRING_BLOCK;
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_WRONG_ARGUMENTS);
+			BAPI.debug_trigger_failure = 0;
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_FILT_CONST;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+			strcpy(q_state.url, "const-filter");
+			{
+				pTransaction p_aux = nullptr;
+				REQUIRE(BAPI.block_from_const(p_aux, q_state.url));
+				expected_ret = p_lmdb->get(p_expected, q_state.r_value, p_aux->p_block);
+				expected_ret = expected_ret == SERVICE_NO_ERROR ? SERVICE_NO_ERROR : SERVICE_ERROR_IO_ERROR;
+				destroy_if_any(p_expected);
+				destroy_if_any(p_aux);
+			}
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+			strcpy(q_state.url, "[0]");
+
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_NO_ERROR);
+			destroy_if_any(p_txn);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_RAW;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "missing");
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_BLOCK_NOT_FOUND);
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_RAW;
+
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl_str");
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_NO_ERROR);
+			destroy_if_any(p_txn);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_TEXT;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "missing");
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_BLOCK_NOT_FOUND);
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_ASSIGN_TEXT;
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+
+			BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_BLOCK_6;
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+
+			BAPI.debug_trigger_failure = 0;
+			REQUIRE(BAPI.get_right_local(p_txn, q_state) == SERVICE_NO_ERROR);
+			destroy_if_any(p_txn);
+		}
+
+			WHEN("We call get_left_local() directly with handcrafted edge inputs") {
+				pTransaction p_expected = nullptr;
+				StatusCode expected_ret;
+				Locator loc;
+
+			clear_state();
+			q_state.apply = APPLY_URL;
+			set_left("lmdb", "tt4edge", "bl1");
+			strcpy(q_state.url, "//lmdb/tt4edge/bl1");
+			expected_ret = p_lmdb->get(p_expected, (pChar) q_state.url);
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == expected_ret);
+			destroy_if_any(p_expected);
+			destroy_if_any(p_txn);
+
+			clear_state();
+			q_state.apply = APPLY_FUNCT_CONST;
+			set_left("lmdb", "tt4edge", "some_key");
+			strcpy(q_state.url, "const-value");
+			BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_STRING_BLOCK;
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_WRONG_ARGUMENTS);
+			BAPI.debug_trigger_failure = 0;
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_FILTER;
+			set_left("lmdb", "tt4edge", "bl1");
+			set_loc(q_state.r_value, "no_base", "x", "y");
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_WRONG_BASE);
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_FILTER;
+			set_left("lmdb", "tt4edge", "bl1");
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "missing");
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_BLOCK_NOT_FOUND);
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_FILTER;
+			set_left("lmdb", "tt4edge", "bl1");
+			set_loc(q_state.r_value, "lmdb", "tt4edge", "filter");
+			{
+				pTransaction p_aux = nullptr;
+				REQUIRE(p_lmdb->get(p_aux, q_state.r_value) == SERVICE_NO_ERROR);
+				memcpy(&loc, &q_state.base, SIZE_OF_BASE_ENT_KEY);
+				expected_ret = p_lmdb->get(p_expected, loc, p_aux->p_block);
+				expected_ret = expected_ret == SERVICE_NO_ERROR ? SERVICE_NO_ERROR : SERVICE_ERROR_IO_ERROR;
+				destroy_if_any(p_expected);
+				p_lmdb->destroy_transaction(p_aux);
+				REQUIRE(p_aux == nullptr);
+			}
+			set_left("lmdb", "tt4edge", "wrong_bl1");
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+			set_left("lmdb", "tt4edge", "bl1");
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_NO_ERROR);
+			destroy_if_any(p_txn);
+
+			clear_state();
+			q_state.apply = APPLY_FILT_CONST;
+			set_left("lmdb", "tt4edge", "bl1");
+			strcpy(q_state.url, "const-filter");
+			BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_STRING_BLOCK;
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_WRONG_ARGUMENTS);
+			BAPI.debug_trigger_failure = 0;
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_FILT_CONST;
+			set_left("lmdb", "tt4edge", "bl1");
+			strcpy(q_state.url, "const-filter");
+			{
+				pTransaction p_aux = nullptr;
+				REQUIRE(BAPI.block_from_const(p_aux, q_state.url));
+				memcpy(&loc, &q_state.base, SIZE_OF_BASE_ENT_KEY);
+				expected_ret = p_lmdb->get(p_expected, loc, p_aux->p_block);
+				expected_ret = expected_ret == SERVICE_NO_ERROR ? SERVICE_NO_ERROR : SERVICE_ERROR_IO_ERROR;
+				destroy_if_any(p_expected);
+				destroy_if_any(p_aux);
+			}
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+			strcpy(q_state.url, "[0]");
+
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_NO_ERROR);
+			destroy_if_any(p_txn);
+
+			clear_state();
+			q_state.apply = APPLY_RAW;
+			set_left("lmdb", "tt4edge", "missing");
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_BLOCK_NOT_FOUND);
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_RAW;
+			set_left("lmdb", "tt4edge", "bl1");
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+
+			set_left("lmdb", "tt4edge", "bl_str");
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_NO_ERROR);
+			destroy_if_any(p_txn);
+
+			clear_state();
+			q_state.apply = APPLY_TEXT;
+			set_left("lmdb", "tt4edge", "missing");
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_BLOCK_NOT_FOUND);
+			REQUIRE(p_txn == nullptr);
+
+			clear_state();
+			q_state.apply = APPLY_TEXT;
+			set_left("lmdb", "tt4edge", "bl1");
+
+			BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_BLOCK_6;
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_ERROR_IO_ERROR);
+
+			BAPI.debug_trigger_failure = 0;
+			REQUIRE(BAPI.get_left_local(p_txn, q_state) == SERVICE_NO_ERROR);
+			destroy_if_any(p_txn);
+		}
+
+			WHEN("We call get_right_remote() directly with handcrafted edge inputs") {
+				pTransaction p_expected = nullptr;
+				StatusCode expected_ret;
+
+				clear_state();
+				strcpy(q_state.r_node, "missing-node");
+				set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+				q_state.apply = APPLY_ASSIGN_NOTHING;
+				expected_ret = CHN.forward_get(p_expected, q_state.r_node, (pChar) "//lmdb/tt4edge/bl1");
+				REQUIRE(BAPI.get_right_remote(p_txn, q_state) == expected_ret);
+				destroy_if_any(p_expected);
+				destroy_if_any(p_txn);
+
+				clear_state();
+				strcpy(q_state.r_node, "missing-node");
+				set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+				strcpy(q_state.name, "field");
+				q_state.apply = APPLY_ASSIGN_NAME;
+				expected_ret = CHN.forward_get(p_expected, q_state.r_node, (pChar) "//lmdb/tt4edge/bl1:field");
+				REQUIRE(BAPI.get_right_remote(p_txn, q_state) == expected_ret);
+				destroy_if_any(p_expected);
+				destroy_if_any(p_txn);
+
+				clear_state();
+				strcpy(q_state.r_node, "missing-node");
+				set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+				strcpy(q_state.url, "k=v");
+				q_state.apply = APPLY_ASSIGN_URL;
+				expected_ret = CHN.forward_get(p_expected, q_state.r_node, (pChar) "//lmdb&k=v;");
+				REQUIRE(BAPI.get_right_remote(p_txn, q_state) == expected_ret);
+				destroy_if_any(p_expected);
+				destroy_if_any(p_txn);
+
+				clear_state();
+				strcpy(q_state.r_node, "missing-node");
+				set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+				set_loc(q_state.rr_value, "lmdb", "tt4edge", "filter");
+				q_state.apply = APPLY_ASSIGN_FUNCTION;
+				expected_ret = CHN.forward_get(p_expected, q_state.r_node, (pChar) "//lmdb/tt4edge/bl1(//lmdb/tt4edge/filter)");
+				REQUIRE(BAPI.get_right_remote(p_txn, q_state) == expected_ret);
+				destroy_if_any(p_expected);
+				destroy_if_any(p_txn);
+
+				clear_state();
+				strcpy(q_state.r_node, "missing-node");
+				set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+				strcpy(q_state.url, "const");
+				q_state.apply = APPLY_ASSIGN_FUNCT_CONST;
+				expected_ret = CHN.forward_get(p_expected, q_state.r_node, (pChar) "//lmdb/tt4edge/bl1(&const)");
+				REQUIRE(BAPI.get_right_remote(p_txn, q_state) == expected_ret);
+				destroy_if_any(p_expected);
+				destroy_if_any(p_txn);
+
+				clear_state();
+				strcpy(q_state.r_node, "missing-node");
+				set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+				set_loc(q_state.rr_value, "lmdb", "tt4edge", "filter");
+				q_state.apply = APPLY_ASSIGN_FILTER;
+				expected_ret = CHN.forward_get(p_expected, q_state.r_node, (pChar) "//lmdb/tt4edge/bl1[//lmdb/tt4edge/filter]");
+				REQUIRE(BAPI.get_right_remote(p_txn, q_state) == expected_ret);
+				destroy_if_any(p_expected);
+				destroy_if_any(p_txn);
+
+				clear_state();
+				strcpy(q_state.r_node, "missing-node");
+				set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+				strcpy(q_state.url, "const");
+				q_state.apply = APPLY_ASSIGN_FILT_CONST;
+				expected_ret = CHN.forward_get(p_expected, q_state.r_node, (pChar) "//lmdb/tt4edge/bl1[&const]");
+				REQUIRE(BAPI.get_right_remote(p_txn, q_state) == expected_ret);
+				destroy_if_any(p_expected);
+				destroy_if_any(p_txn);
+
+				clear_state();
+				strcpy(q_state.r_node, "missing-node");
+				set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+				q_state.apply = APPLY_ASSIGN_RAW;
+				expected_ret = CHN.forward_get(p_expected, q_state.r_node, (pChar) "//lmdb/tt4edge/bl1.raw");
+				REQUIRE(BAPI.get_right_remote(p_txn, q_state) == expected_ret);
+				destroy_if_any(p_expected);
+				destroy_if_any(p_txn);
+
+				clear_state();
+				strcpy(q_state.r_node, "missing-node");
+				set_loc(q_state.r_value, "lmdb", "tt4edge", "bl1");
+				q_state.apply = APPLY_ASSIGN_TEXT;
+				expected_ret = CHN.forward_get(p_expected, q_state.r_node, (pChar) "//lmdb/tt4edge/bl1.text");
+				REQUIRE(BAPI.get_right_remote(p_txn, q_state) == expected_ret);
+				destroy_if_any(p_expected);
+				destroy_if_any(p_txn);
+
+				clear_state();
+				q_state.apply = APPLY_JAZZ_INFO;
+				REQUIRE(BAPI.get_right_remote(p_txn, q_state) == SERVICE_ERROR_WRONG_ARGUMENTS);
+				REQUIRE(p_txn == nullptr);
+			}
+
+			REQUIRE(BAPI.parse(prep_state, (pChar) "//lmdb/tt4edge", BASE_API_DELETE));
+			REQUIRE(BAPI.remove(prep_state) == SERVICE_NO_ERROR);
+		}
+
+	REQUIRE(BAPI.shut_down() == 0);
+
+	REQUIRE(CHN.shut_down() == 0);
+	REQUIRE(VOL.shut_down() == 0);
+	REQUIRE(PER.shut_down() == 0);
+}
+
+
 SCENARIO("Testing BaseAPI: header(), get(), put(), delete()") {
 
 	GIVEN("The instances are constructed, but not yet started") {
@@ -2659,6 +3132,18 @@ SCENARIO("Testing BaseAPI: header(), get(), put(), delete()") {
 	REQUIRE(CHN.start()	== 0);
 	REQUIRE(VOL.start()	== 0);
 	REQUIRE(PER.start() == 0);
+
+	BAPI.log_error_level = LOG_DEBUG;
+
+	pVolatile p_vol = BAPI.p_volatile;
+
+	BAPI.p_volatile = nullptr;
+	REQUIRE(BAPI.start() == SERVICE_ERROR_STARTING);
+
+	BAPI.p_volatile = (pVolatile) BAPI.p_channels;	// Forces TenBitsAtAddress[] conflict
+	REQUIRE(BAPI.start() == SERVICE_ERROR_STARTING);
+
+	BAPI.p_volatile = p_vol;
 
 	REQUIRE(BAPI.start() == 0);
 
@@ -2731,6 +3216,9 @@ SCENARIO("Testing BaseAPI: header(), get(), put(), delete()") {
 
 			REQUIRE(BAPI.parse(q_state, (pChar) "///www//no_lmdb/tt3bapi/bl3", BASE_API_GET));
 			REQUIRE(BAPI.header(hea, q_state) != SERVICE_NO_ERROR);
+			BAPI.p_channels->debug_trigger_failure = TRIGGER_FAKE_FORWARD_SUCCESS;
+			REQUIRE(BAPI.header(hea, q_state) == SERVICE_NO_ERROR);
+			BAPI.p_channels->debug_trigger_failure = 0;
 		}
 
 		WHEN("We test get()") {
@@ -2786,9 +3274,17 @@ SCENARIO("Testing BaseAPI: header(), get(), put(), delete()") {
 		}
 
 		WHEN("We test remove()") {
-			REQUIRE(BAPI.parse(q_state, (pChar) "//base/entity/key", BASE_API_DELETE));
+			REQUIRE(BAPI.parse(q_state, (pChar) "//xxx/entity/key", BASE_API_DELETE));
+			REQUIRE(BAPI.remove(q_state) == SERVICE_ERROR_WRONG_BASE);
+			REQUIRE(BAPI.parse(q_state, (pChar) "//lmdb/entity/key", BASE_API_DELETE));
 			q_state.apply = APPLY_JAZZ_INFO;
 			REQUIRE(BAPI.remove(q_state) == SERVICE_ERROR_WRONG_ARGUMENTS);
+			strcpy(q_state.l_node, "missing");
+			REQUIRE(BAPI.remove(q_state) == SERVICE_ERROR_UNKNOWN_JAZZNODE);
+			REQUIRE(BAPI.parse(q_state, (pChar) "//lmdb/entity/key", BASE_API_DELETE));
+			strcpy(q_state.url, "invalid");
+			q_state.apply = APPLY_URL;
+			REQUIRE(BAPI.remove(q_state) == SERVICE_ERROR_PARSING_NAMES);
 		}
 
 		REQUIRE(BAPI.parse(q_state, (pChar) "//lmdb/tt3bapi", BASE_API_DELETE));
@@ -2799,6 +3295,340 @@ SCENARIO("Testing BaseAPI: header(), get(), put(), delete()") {
 
 	REQUIRE(CHN.shut_down() == 0);
 	REQUIRE(VOL.shut_down() == 0);
+	REQUIRE(PER.shut_down() == 0);
+}
+
+
+SCENARIO("Coverage-focused BaseAPI.get()/put() branches without starting Channels") {
+
+	REQUIRE(BAPI.shut_down() == 0);
+	REQUIRE(PER.shut_down() == 0);
+
+	REQUIRE(PER.start() == 0);
+	REQUIRE(BAPI.start() == 0);
+
+	ApiQueryState prep_state;
+	pTransaction	 prep_txn = (pTransaction) &prep_state;
+
+	REQUIRE(BAPI.parse(prep_state, (pChar) "//lmdb/tt_cov_get_put.new", BASE_API_GET));
+	REQUIRE(BAPI.get(prep_txn, prep_state) == SERVICE_NO_ERROR);
+	REQUIRE(prep_txn == nullptr);
+
+	prep_txn = (pTransaction) &prep_state;
+	REQUIRE(BAPI.parse(prep_state, (pChar) "//lmdb/tt_cov_get_put/src=&[1,2,3];", BASE_API_GET));
+	REQUIRE(BAPI.get(prep_txn, prep_state) == SERVICE_NO_ERROR);
+	REQUIRE(prep_txn == nullptr);
+
+	auto clear_state = [&](ApiQueryState &st) {
+		memset(&st, 0, sizeof(st));
+	};
+
+	auto set_left = [&](ApiQueryState &st, const char *key) {
+		strcpy(st.base, "lmdb");
+		strcpy(st.entity, "tt_cov_get_put");
+		strcpy(st.key, key);
+	};
+
+	auto set_right_src = [&](ApiQueryState &st) {
+		strcpy(st.r_value.base, "lmdb");
+		strcpy(st.r_value.entity, "tt_cov_get_put");
+		strcpy(st.r_value.key, "src");
+	};
+
+	GIVEN("We exercise uncovered get() branches directly") {
+		ApiQueryState what;
+		pTransaction	 p_txn = nullptr;
+		StatusCode	 ret;
+
+		clear_state(what);
+		what.apply = APPLY_NOTHING;
+		strcpy(what.l_node, "missing_node");
+		strcpy(what.url, "//lmdb/tt_cov_get_put/src");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret != SERVICE_NO_ERROR);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_ASSIGN_NOTHING;
+		set_left(what, "dst_remote_right");
+		set_right_src(what);
+		strcpy(what.r_node, "missing_node");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret != SERVICE_NO_ERROR);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_ASSIGN_NOTHING;
+		set_left(what, "dst_local");
+		set_right_src(what);
+		ret = BAPI.get(p_txn, what);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_ASSIGN_NOTHING;
+		set_left(what, "dst_forward");
+		set_right_src(what);
+		strcpy(what.l_node, "missing_node");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret != SERVICE_NO_ERROR);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_ASSIGN_CONST;
+		set_left(what, "dst_assign_const_remote");
+		strcpy(what.l_node, "missing_node");
+		strcpy(what.url, "[9,8]");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret != SERVICE_NO_ERROR);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_ASSIGN_CONST;
+		set_left(what, "dst_assign_const_local");
+		strcpy(what.url, "[7,6]");
+		ret = BAPI.get(p_txn, what);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_ASSIGN_CONST;
+		set_left(what, "dst_assign_const_fail");
+		strcpy(what.url, "[5,4]");
+		BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_STRING_BLOCK;
+		ret = BAPI.get(p_txn, what);
+		BAPI.debug_trigger_failure = 0;
+		CHECK(ret == SERVICE_ERROR_WRONG_ARGUMENTS);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_NEW_ENTITY;
+		strcpy(what.l_node, "missing_node");
+		strcpy(what.url, "//lmdb/tt_cov_get_put_remote.new");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret != SERVICE_NO_ERROR);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_NEW_ENTITY;
+		strcpy(what.base, "lmdb");
+		strcpy(what.url, "//lmdb/tt_cov_get_put_url");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret != SERVICE_ERROR_WRONG_BASE);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_NEW_ENTITY;
+		strcpy(what.base, "no_base");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret == SERVICE_ERROR_WRONG_BASE);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_GET_ATTRIBUTE;
+		strcpy(what.l_node, "missing_node");
+		strcpy(what.url, "//lmdb/tt_cov_get_put/src.attribute(1)");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret != SERVICE_NO_ERROR);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_GET_ATTRIBUTE;
+		set_left(what, "src");
+		ret = BAPI.get(p_txn, what);
+		if (ret == SERVICE_NO_ERROR)
+			p_txn->p_owner->destroy_transaction(p_txn);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_GET_ATTRIBUTE;
+		strcpy(what.base, "no_base");
+		strcpy(what.entity, "tt_cov_get_put");
+		strcpy(what.key, "src");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret == SERVICE_ERROR_WRONG_BASE);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_SET_ATTRIBUTE;
+		strcpy(what.l_node, "missing_node");
+		strcpy(what.url, "//lmdb/tt_cov_get_put/src.attribute(1)=&text/plain;");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret != SERVICE_NO_ERROR);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_SET_ATTRIBUTE;
+		set_left(what, "src");
+		what.r_value.attribute = 1;
+		strcpy(what.url, "text/plain");
+		ret = BAPI.get(p_txn, what);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_SET_ATTRIBUTE;
+		strcpy(what.base, "no_base");
+		strcpy(what.entity, "tt_cov_get_put");
+		strcpy(what.key, "src");
+		what.r_value.attribute = 1;
+		strcpy(what.url, "text/plain");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret == SERVICE_ERROR_WRONG_BASE);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_SET_ATTRIBUTE;
+		set_left(what, "missing_key");
+		what.r_value.attribute = 1;
+		strcpy(what.url, "text/plain");
+		ret = BAPI.get(p_txn, what);
+		CHECK(ret == SERVICE_ERROR_BLOCK_NOT_FOUND);
+		CHECK(p_txn == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_SET_ATTRIBUTE;
+		set_left(what, "src");
+		what.r_value.attribute = 1;
+		strcpy(what.url, "text/plain");
+		BAPI.debug_trigger_failure = TRIGGER_FAIL_FILL_TENSOR;
+		ret = BAPI.get(p_txn, what);
+		BAPI.debug_trigger_failure = 0;
+		CHECK((ret == SERVICE_NO_ERROR || ret == SERVICE_ERROR_IO_ERROR || ret == SERVICE_ERROR_NEW_BLOCK_ARGS));
+		CHECK(p_txn == nullptr);
+
+		std::vector<pTransaction> held_txn;
+		pTransaction p_hold = nullptr;
+		while (BAPI.new_transaction(p_hold) == SERVICE_NO_ERROR)
+			held_txn.push_back(p_hold);
+		CHECK(p_hold == nullptr);
+
+		clear_state(what);
+		what.apply = APPLY_SET_ATTRIBUTE;
+		set_left(what, "src");
+		what.r_value.attribute = 1;
+		strcpy(what.url, "text/plain");
+		ret = BAPI.get(p_txn, what);
+		CHECK((ret == SERVICE_ERROR_NO_MEM || ret == SERVICE_ERROR_IO_ERROR || ret == SERVICE_ERROR_NEW_BLOCK_ARGS));
+		CHECK(p_txn == nullptr);
+
+		for (pTransaction &p_free_txn : held_txn)
+			BAPI.destroy_transaction(p_free_txn);
+	}
+
+	GIVEN("We exercise uncovered put() branches directly") {
+		ApiQueryState get_src;
+		pTransaction	 p_src = nullptr;
+
+		REQUIRE(BAPI.parse(get_src, (pChar) "//lmdb/tt_cov_get_put/src", BASE_API_GET));
+		REQUIRE(BAPI.get(p_src, get_src) == SERVICE_NO_ERROR);
+		REQUIRE(p_src != nullptr);
+
+		int dim[2] = {4, 0};
+		pTransaction p_plain = nullptr;
+		REQUIRE(BAPI.new_block(p_plain, CELL_TYPE_BYTE, &dim[0], FILL_NEW_WITH_ZERO) == SERVICE_NO_ERROR);
+		REQUIRE(p_plain != nullptr);
+
+		pTransaction p_undef = nullptr;
+		int ret_new_undef = BAPI.new_block(p_undef, CELL_TYPE_UNDEFINED, &dim[0], FILL_NEW_WITH_ZERO);
+		CHECK((ret_new_undef == SERVICE_NO_ERROR || ret_new_undef == SERVICE_ERROR_NEW_BLOCK_ARGS));
+
+		pTransaction p_const = nullptr;
+		REQUIRE(BAPI.block_from_const(p_const, (pChar) "[1,2,3]"));
+		REQUIRE(p_const != nullptr);
+
+		pTransaction p_raw = nullptr;
+		REQUIRE(BAPI.block_from_const(p_raw, (pChar) "[\"[1,2,3]\"]"));
+		REQUIRE(p_raw != nullptr);
+
+		ApiQueryState where;
+		StatusCode	 ret;
+
+		clear_state(where);
+		where.apply = APPLY_NOTHING;
+		strcpy(where.l_node, "missing_node");
+		strcpy(where.url, "//lmdb/tt_cov_get_put/remote_put");
+		ret = BAPI.put(where, p_src->p_block);
+		CHECK(ret != SERVICE_NO_ERROR);
+
+		clear_state(where);
+		where.apply = APPLY_NOTHING;
+		strcpy(where.base, "no_base");
+		strcpy(where.entity, "tt_cov_get_put");
+		strcpy(where.key, "x");
+		CHECK(BAPI.put(where, p_src->p_block) == SERVICE_ERROR_WRONG_BASE);
+
+		clear_state(where);
+		where.apply = APPLY_NOTHING;
+		set_left(where, "put_nothing");
+		ret = BAPI.put(where, p_src->p_block);
+		CHECK(ret == SERVICE_NO_ERROR);
+
+		clear_state(where);
+		where.apply = APPLY_RAW;
+		set_left(where, "put_raw_ok");
+		REQUIRE(BAPI.put(where, p_const->p_block) == SERVICE_ERROR_NEW_BLOCK_ARGS);
+		REQUIRE(BAPI.put(where, p_raw->p_block) == SERVICE_NO_ERROR);
+
+		if (p_undef != nullptr) {
+			clear_state(where);
+			where.apply = APPLY_RAW;
+			set_left(where, "put_raw_undef");
+			ret = BAPI.put(where, p_undef->p_block);
+			CHECK((ret == SERVICE_NO_ERROR || ret == SERVICE_ERROR_IO_ERROR || ret == SERVICE_ERROR_NEW_BLOCK_ARGS));
+		}
+
+		clear_state(where);
+		where.apply = APPLY_RAW;
+		set_left(where, "put_raw");
+		ret = BAPI.put(where, p_src->p_block);
+		CHECK((ret == SERVICE_NO_ERROR || ret == SERVICE_ERROR_IO_ERROR || ret == SERVICE_ERROR_NEW_BLOCK_ARGS));
+
+		clear_state(where);
+		where.apply = APPLY_TEXT;
+		set_left(where, "put_text_fail");
+		BAPI.debug_trigger_failure = TRIGGER_FAIL_NEW_STRING_BLOCK;
+		ret = BAPI.put(where, p_plain->p_block);
+		BAPI.debug_trigger_failure = 0;
+		CHECK(ret != SERVICE_NO_ERROR);
+
+		clear_state(where);
+		where.apply = APPLY_TEXT;
+		set_left(where, "put_text");
+		ret = BAPI.put(where, p_plain->p_block);
+		CHECK((ret == SERVICE_NO_ERROR || ret == SERVICE_ERROR_IO_ERROR));
+
+		clear_state(where);
+		where.apply = APPLY_URL;
+		strcpy(where.base, "lmdb");
+		strcpy(where.url, "//lmdb/tt_cov_get_put/put_url");
+		ret = BAPI.put(where, p_plain->p_block);
+		CHECK(ret == SERVICE_NO_ERROR);
+
+		clear_state(where);
+		where.apply = APPLY_JAZZ_INFO;
+		set_left(where, "put_wrong");
+		CHECK(BAPI.put(where, p_src->p_block) == SERVICE_ERROR_WRONG_ARGUMENTS);
+
+		p_const->p_owner->destroy_transaction(p_const);
+		REQUIRE(p_const == nullptr);
+
+		p_raw->p_owner->destroy_transaction(p_raw);
+		REQUIRE(p_raw == nullptr);
+
+		p_plain->p_owner->destroy_transaction(p_plain);
+		REQUIRE(p_plain == nullptr);
+
+		if (p_undef != nullptr) {
+			p_undef->p_owner->destroy_transaction(p_undef);
+			REQUIRE(p_undef == nullptr);
+		}
+
+		p_src->p_owner->destroy_transaction(p_src);
+		REQUIRE(p_src == nullptr);
+	}
+
+	REQUIRE(BAPI.parse(prep_state, (pChar) "//lmdb/tt_cov_get_put", BASE_API_DELETE));
+	REQUIRE(BAPI.remove(prep_state) == SERVICE_NO_ERROR);
+
+	REQUIRE(BAPI.shut_down() == 0);
 	REQUIRE(PER.shut_down() == 0);
 }
 

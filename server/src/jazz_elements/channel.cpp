@@ -207,13 +207,16 @@ StatusCode Channels::start() {
 	}
 
 	if (jazz_node_my_index < 0) {
-		struct ifaddrs *ifaddr, *ifa;
-
+		struct ifaddrs *ifaddr = nullptr, *ifa;
 		int getifaddrs_ret = getifaddrs(&ifaddr);
 
 #ifdef CATCH_TEST
-		if (debug_trigger_failure & TRIGGER_FAIL_GETIFADDRS)
+		if (debug_trigger_failure & TRIGGER_FAIL_GETIFADDRS) {
+			if (getifaddrs_ret == 0)
+				freeifaddrs(ifaddr);
+			ifaddr = nullptr;
 			getifaddrs_ret = -1;
+		}
 #endif
 
 		if (getifaddrs_ret == -1) {
@@ -1088,6 +1091,11 @@ void Channels::base_names(BaseNames &base_names) {
 	\return		  MHD_HTTP_OK on success, or some valid http status error code.
 */
 MHD_StatusCode Channels::forward_get(pTransaction &p_txn, Name node, pChar p_url) {
+
+#ifdef CATCH_TEST
+	if (debug_trigger_failure & TRIGGER_FAKE_FORWARD_SUCCESS)
+		return new_block(p_txn, CELL_TYPE_STRING, nullptr, FILL_WITH_TEXTFILE, 0, "Fake response from forward_get");
+#endif
 
 	char buffer[1024];
 

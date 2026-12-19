@@ -32,10 +32,10 @@
 */
 
 
-#include "src/jazz_bebop/base_api.h"
+#include "src/jazz_core/base_api.h"
 
 
-namespace jazz_bebop
+namespace jazz_core
 {
 
 /*	-----------------------------------------------
@@ -144,27 +144,12 @@ StatusCode BaseAPI::start() {
 
 	int ret = Container::start();	// This initializes the one-shot functionality.
 
-	if (ret != SERVICE_NO_ERROR)
-		return ret;
+	if (ret != SERVICE_NO_ERROR) return ret;
 
 	memset(base_server, 0, sizeof(base_server));
 
-	BaseNames base = {};
-
-	p_channels->base_names(base);
-	p_volatile->base_names(base);
-	p_persisted->base_names(base);
-
-	for (BaseNames::iterator it = base.begin(); it != base.end(); ++it) {
-		int tt = TenBitsAtAddress(it->first.c_str());
-
-		if (base_server[tt] != nullptr) {
-			log_printf(LOG_ERROR, "BaseAPI::start(): Base name conflict with \"%s\"", it->first.c_str());
-
-			return SERVICE_ERROR_STARTING;
-		}
-		base_server[tt] = it->second;
-	}
+	if (!set_base_server_names(p_channels) || !set_base_server_names(p_volatile) || !set_base_server_names(p_persisted))
+		return SERVICE_ERROR_STARTING;
 
 	return SERVICE_NO_ERROR;
 }
@@ -455,37 +440,34 @@ bool BaseAPI::parse(ApiQueryState &q_state, pChar p_url, int method, bool recurs
 					return false;
 
 				switch (q_state.apply) {
-				case APPLY_NOTHING:
-					q_state.apply = APPLY_ASSIGN_NOTHING;
-					return true;
 				case APPLY_NAME:
 					q_state.apply = APPLY_ASSIGN_NAME;
-					return true;
+					break;
 				case APPLY_URL:
 					q_state.apply = APPLY_ASSIGN_URL;
-					return true;
+					break;
 				case APPLY_FUNCTION:
 					q_state.apply = APPLY_ASSIGN_FUNCTION;
-					return true;
+					break;
 				case APPLY_FUNCT_CONST:
 					q_state.apply = APPLY_ASSIGN_FUNCT_CONST;
-					return true;
+					break;
 				case APPLY_FILTER:
 					q_state.apply = APPLY_ASSIGN_FILTER;
-					return true;
+					break;
 				case APPLY_FILT_CONST:
 					q_state.apply = APPLY_ASSIGN_FILT_CONST;
-					return true;
+					break;
 				case APPLY_RAW:
 					q_state.apply = APPLY_ASSIGN_RAW;
-					return true;
+					break;
 				case APPLY_TEXT:
 					q_state.apply = APPLY_ASSIGN_TEXT;
-					return true;
+					break;
+				default:
+					q_state.apply = APPLY_ASSIGN_NOTHING;
 				}
-				q_state.state = PSTATE_FAILED;
-
-				return false;
+				return true;
 
 			case '[':
 				if (method != BASE_API_GET)
@@ -750,8 +732,7 @@ StatusCode BaseAPI::get(pTransaction &p_txn, ApiQueryState &what) {
 	case APPLY_NEW_ENTITY:
 		if (what.l_node[0] != 0) {
 			ret = p_channels->forward_get(p_txn, what.l_node, what.url);
-			if (ret == SERVICE_NO_ERROR)
-				p_channels->destroy_transaction(p_txn); }
+			if (ret == SERVICE_NO_ERROR) p_channels->destroy_transaction(p_txn); }
 		else {
 			Locator	   loc;
 			pContainer p_container = (pContainer) base_server[TenBitsAtAddress(what.base)];
@@ -1013,8 +994,8 @@ BaseAPI BAPI(&LOGGER, &CONFIG, &CHN, &VOL, &PER);
 
 #endif
 
-} // namespace jazz_bebop
+} // namespace jazz_core
 
 #if defined CATCH_TEST
-#include "src/jazz_bebop/tests/test_base_api.ctest"
+#include "src/jazz_core/tests/test_base_api.ctest"
 #endif

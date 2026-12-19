@@ -7,11 +7,11 @@
 
 	2. BBVA - Jazz: A lightweight analytical web server for data-driven applications.
 
-      Copyright 2016-2017 Banco Bilbao Vizcaya Argentaria, S.A.
+	  Copyright 2016-2017 Banco Bilbao Vizcaya Argentaria, S.A.
 
-      This product includes software developed at
+	  This product includes software developed at
 
-      BBVA (https://www.bbva.com/)
+	  BBVA (https://www.bbva.com/)
 
 	3. LMDB, Copyright 2011-2017 Howard Chu, Symas Corp. All rights reserved.
 
@@ -39,13 +39,14 @@
 #define INCLUDED_JAZZ_MODELS
 
 
-/** \brief Includes everything Jazz models.
+/** \brief Jazz models are services inside ModelsAPI providing abstractions (DataSpace, Concept, SemSpace) resolved by a Model.
 
 This is the parent abstract model, the models manager and the API. Actual models are uplifted.
 */
 
-#include "src/jazz_models/data_space.h"
+
 #include "src/jazz_models/concept.h"
+#include "src/jazz_models/data_space.h"
 #include "src/jazz_models/sem_space.h"
 #include "src/jazz_models/model.h"
 #include "src/jazz_models/models_api.h"

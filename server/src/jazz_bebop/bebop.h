@@ -32,7 +32,7 @@
 */
 
 
-#include "src/jazz_bebop/casters.h"
+#include "src/jazz_bebop/namespace.h"
 
 #if defined CATCH_TEST
 #ifndef INCLUDED_JAZZ_CATCH2
@@ -44,8 +44,8 @@
 #endif
 
 
-#ifndef INCLUDED_JAZZ_BEBOP_BOP
-#define INCLUDED_JAZZ_BEBOP_BOP
+#ifndef INCLUDED_JAZZ_BEBOP_BEBOP
+#define INCLUDED_JAZZ_BEBOP_BEBOP
 
 
 //TODO: All this Fields idea is obsolete. The Fields server is just a Space, but the function is still needed.
@@ -84,25 +84,43 @@
 namespace jazz_bebop
 {
 
-/** \brief Bop: The Bebop compiler and decompiler.
+/** \brief Bebop: The compiler.
 
-//TODO: Bop is not a Service!
 
 */
-class Bop : public Service {
+class Bebop : public BaseAPI {
 
 	public:
 
-		Bop(pLogger a_logger, pConfigFile a_config);
-	   ~Bop();
+		Bebop(pLogger a_logger, pConfigFile a_config, pChannels a_channels, pVolatile a_volatile, pPersisted a_persisted, pCore a_core);
+	   ~Bebop();
 
+		virtual pChar const id();
+
+		StatusCode start	();
+		StatusCode shut_down();
+
+		virtual void base_names(BaseNames &base_names);
+
+#ifndef CATCH_TEST
 	private:
+#endif
 
-		OpCodes	opcodes;		///< The list of opcodes.
-
+		pCore p_core;		///< A pointer to the Core container
 };
-typedef Bop *pBop;		///< A pointer to a Bop
+typedef Bebop *pBebop;		///< A pointer to a Bebop compiler
+
+
+#ifdef CATCH_TEST
+
+// Instancing Bebop
+// ----------------
+
+extern Bebop BOP;
+
+#endif
+
 
 } // namespace jazz_bebop
 
-#endif // ifndef INCLUDED_JAZZ_BEBOP_BOP
+#endif // ifndef INCLUDED_JAZZ_BEBOP_BEBOP
