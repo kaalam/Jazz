@@ -39,16 +39,23 @@
 #define INCLUDED_JAZZ_CORE
 
 
-/** \brief The namespace with anything required for ONNX runtime execution running inside Jazz: BaseAPI, Snippet and Core.
+/** \brief The namespace with anything required for ONNX runtime execution.
 
-This is the namespace is above (includes) jazz_elements and allows access to any Container in jazz_elements, via a BaseAPI.
-It separates the execution from the compilation which happen in the namespace jazz_bebop.
+This includes BaseAPI to access everything in jazz_elements in one place, Block descendants that support
+VectorDB (a jazz_elements-based hnsw implementation optimized for the CPU), MultiGraph (a jazz_elements-based multigraph) and
+Snippet (an onnx wrapper that understands jazz_elements storage).
+
+With those pieces in place, Core is a Jazz service with everything required to do onnx execution of Jazz blocks.
 */
 
-
 #include "src/jazz_core/base_api.h"
+#include "src/jazz_core/cpu_magic.h"
+#include "src/jazz_core/hnsw.h"
+#include "src/jazz_core/vector_db.h"
+#include "src/jazz_core/multigraph.h"
 #include "src/jazz_core/std_wrap.h"
 #include "src/jazz_core/opcodes.h"
+#include "src/jazz_core/weights.h"
 #include "src/jazz_core/snippet.h"
 #include "src/jazz_core/core.h"
 

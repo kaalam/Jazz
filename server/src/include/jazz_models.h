@@ -32,20 +32,24 @@
 */
 
 
-#include "src/include/jazz_bebop.h"
+#include "src/include/jazz_core.h"
 
 
 #ifndef INCLUDED_JAZZ_MODELS
 #define INCLUDED_JAZZ_MODELS
 
 
-/** \brief Jazz models are services inside ModelsAPI providing abstractions (DataSpace, Concept, SemSpace) resolved by a Model.
+/** \brief Jazz models are services inside ModelsAPI providing higher level functionality.
 
-This is the parent abstract model, the models manager and the API. Actual models are uplifted.
+This includes Space (the parent of DataSpace and SemSpace) to store structured forms of data with or without code.
+SemSpace provides extra context management representation for RL models.
+
+A Model is where an entire business logic is integrated and a ModelsAPI is the service that exposes all the Model objects.
+
+These are parent abstract classes with minimum functionality. Actual models are uplifted from Model by uplifting the ModelsAPI.
 */
 
-
-#include "src/jazz_models/concept.h"
+#include "src/jazz_models/space.h"
 #include "src/jazz_models/data_space.h"
 #include "src/jazz_models/sem_space.h"
 #include "src/jazz_models/model.h"
