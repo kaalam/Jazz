@@ -1,0 +1,190 @@
+/* Jazz (c) 2018-2026 kaalam.ai (The Authors of Jazz), using (under the same license):
+
+	1. Biomodelling - The AATBlockQueue class (c) Jacques Basaldúa, 2009-2012 licensed
+	  exclusively for the use in the Jazz server software.
+
+	  Copyright 2009-2012 Jacques Basaldúa
+
+	2. BBVA - Jazz: A lightweight analytical web server for data-driven applications.
+
+      Copyright 2016-2017 Banco Bilbao Vizcaya Argentaria, S.A.
+
+      This product includes software developed at
+
+      BBVA (https://www.bbva.com/)
+
+	3. LMDB, Copyright 2011-2017 Howard Chu, Symas Corp. All rights reserved.
+
+	  Licensed under http://www.OpenLDAP.org/license.html
+
+
+	  Licensed under the Apache License, Version 2.0 (the "License");
+	you may not use this file except in compliance with the License.
+	You may obtain a copy of the License at
+
+	  http://www.apache.org/licenses/LICENSE-2.0
+
+	  Unless required by applicable law or agreed to in writing, software
+	distributed under the License is distributed on an "AS IS" BASIS,
+	WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+	See the License for the specific language governing permissions and
+	limitations under the License.
+*/
+
+
+// This is a double inclusion! It is required for VSCode' Intellisense to work properly. This file is itself included in the
+// .cpp file of the same name for unit testing. It has no effect on compilation.
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#include "src/jazz_core/cpu_magic.h"
+
+
+using namespace jazz_core;
+
+
+// Tests
+// -----
+
+namespace
+{
+
+/** \brief Fill independent FP32 and stored BF16 inputs from exactly representable integers.
+*/
+static jazz_elements::ff_fp16 cpu_magic_bf16_bits(float value) {
+	uint32_t bits;
+
+	memcpy(&bits, &value, sizeof(bits));
+
+	return static_cast<jazz_elements::ff_fp16>(bits >> 16);
+}
+
+
+template <size_t N>
+static void test_cpu_magic_dimension() {
+	alignas(64) float left32[N + 1], right32[N + 2];
+	alignas(64) jazz_elements::ff_fp16 left16[N + 1], right16[N + 2];
+
+	float *v1 = left32 + 1;
+	float *v2 = right32 + 2;
+
+	jazz_elements::ff_fp16 *b1 = left16 + 1;
+	jazz_elements::ff_fp16 *b2 = right16 + 2;
+
+	int expected = 0;
+
+	for (size_t i = 0; i < N; ++i) {
+		const int l = i % 512 == 511 ? 41 + static_cast<int>(i/512) : static_cast<int>(i % 23) - 11;
+		const int r = i % 512 == 511 ? 19 - static_cast<int>(i/512) : static_cast<int>((i + i/7) % 17) - 8;
+
+		v1[i] = static_cast<float>(l);
+		v2[i] = static_cast<float>(r);
+		b1[i] = cpu_magic_bf16_bits(v1[i]);
+		b2[i] = cpu_magic_bf16_bits(v2[i]);
+		expected += l*r;
+	}
+
+	CAPTURE(N);
+	REQUIRE(reinterpret_cast<uintptr_t>(v1) % 64 != 0);
+	REQUIRE(reinterpret_cast<uintptr_t>(v2) % 64 != 0);
+	REQUIRE(reinterpret_cast<uintptr_t>(b1) % 64 != 0);
+	REQUIRE(reinterpret_cast<uintptr_t>(b2) % 64 != 0);
+
+	const auto fp32 = CpuMagic::get_float32<N>();
+	REQUIRE(fp32 != nullptr);
+	REQUIRE(fp32(v1, v2) == expected);
+	REQUIRE(CpuMagic::dot_scalar<N>(v1, v2) == expected);
+
+	const auto bf16 = CpuMagic::get_bf16<N>();
+	bool has_bf16 = false;
+
+#if defined JAZZ_CPU_MAGIC_X86
+	const CpuMagic::Features &features = CpuMagic::cpu_features();
+	auto expected_fp32 = &CpuMagic::dot_scalar<N>;
+
+	if (features.avx) {
+		REQUIRE(CpuMagic::dot_avx<N>(v1, v2) == expected);
+		expected_fp32 = &CpuMagic::dot_avx<N>;
+	}
+
+	if (features.avx && features.fma) {
+		REQUIRE(CpuMagic::dot_avx_fma<N>(v1, v2) == expected);
+		expected_fp32 = &CpuMagic::dot_avx_fma<N>;
+	}
+
+	if (features.avx512f) {
+		REQUIRE(CpuMagic::dot_avx512<N>(v1, v2) == expected);
+		expected_fp32 = &CpuMagic::dot_avx512<N>;
+	}
+
+	REQUIRE(fp32 == expected_fp32);
+#else
+	REQUIRE(fp32 == &CpuMagic::dot_scalar<N>);
+#endif
+
+#if defined JAZZ_CPU_MAGIC_BF16
+	if (features.avx512_bf16) {
+		REQUIRE(CpuMagic::dot_avx512_bf16<N>(b1, b2) == expected);
+		REQUIRE(bf16 == &CpuMagic::dot_avx512_bf16<N>);
+		has_bf16 = true;
+	}
+#endif
+
+#if defined JAZZ_CPU_MAGIC_AMX
+	if (features.amx_bf16 && CpuMagic::amx_permission()) {
+		REQUIRE(CpuMagic::dot_amx_bf16<N>(b1, b2) == expected);
+		if (!has_bf16)
+			REQUIRE(bf16 == &CpuMagic::dot_amx_bf16<N>);
+		has_bf16 = true;
+	}
+#endif
+
+	if (has_bf16) {
+		REQUIRE(bf16 != nullptr);
+		REQUIRE(bf16(b1, b2) == expected);
+	} else
+		REQUIRE(bf16 == nullptr);
+}
+
+} // namespace
+
+
+SCENARIO("CPU magic dot products accept two pointers and cover every 512-element block", "[cpu_magic]") {
+	test_cpu_magic_dimension<512>();
+	test_cpu_magic_dimension<1024>();
+	test_cpu_magic_dimension<1536>();
+}
+
+
+SCENARIO("CPU magic selects an FP32 backend from the available features", "[cpu_magic]") {
+	using Backend = CpuMagic::Backend;
+	CpuMagic::Features features {};
+
+	REQUIRE(CpuMagic::select_float32(features) == Backend::Scalar);
+
+	features.avx = true;
+	REQUIRE(CpuMagic::select_float32(features) == Backend::Avx);
+
+	features.fma = true;
+	REQUIRE(CpuMagic::select_float32(features) == Backend::AvxFma);
+
+	features.avx512f = true;
+	REQUIRE(CpuMagic::select_float32(features) == Backend::Avx512);
+}
+
+
+SCENARIO("CPU magic selects native BF16 or reports that it is unavailable", "[cpu_magic]") {
+	using Backend = CpuMagic::Backend;
+	CpuMagic::Features features {};
+
+	REQUIRE(CpuMagic::select_bf16(features, true) == Backend::Unavailable);
+
+	features.amx_bf16 = true;
+	REQUIRE(CpuMagic::select_bf16(features, false) == Backend::Unavailable);
+	REQUIRE(CpuMagic::select_bf16(features, true)  == Backend::AmxBf16);
+
+	features.avx512_bf16 = true;
+	REQUIRE(CpuMagic::select_bf16(features, false) == Backend::Avx512Bf16);
+	REQUIRE(CpuMagic::select_bf16(features, true)  == Backend::Avx512Bf16);
+}
