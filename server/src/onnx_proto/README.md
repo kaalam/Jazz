@@ -10,4 +10,4 @@ The content in `onnx_proto/examples` is a simple example of how to compile and w
 ## Integration with Jazz server
 
 This is done by running `./config.sh` in the root directory of the project. That produces the necessary makefile to build `opcodes.h`
-and `opcodes.cpp` (in `server/src/jazz_bebop`).
+and `opcodes.cpp` (in `server/src/jazz_core`).
