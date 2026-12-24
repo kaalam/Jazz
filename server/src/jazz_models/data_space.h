@@ -32,7 +32,7 @@
 */
 
 
-#include "src/jazz_models/concept.h"
+#include "src/jazz_models/space.h"
 
 #if defined CATCH_TEST
 #ifndef INCLUDED_JAZZ_CATCH2
@@ -353,17 +353,17 @@ namespace jazz_models
 
 /** \brief DataSpace
 */
-class DataSpace : public Space {
+// class DataSpace : public Space {
 
-	public:
+// 	public:
 
-		DataSpace(pBaseAPI p_owner);
-		~DataSpace();
+// 		DataSpace(pBaseAPI p_owner);
+// 		~DataSpace();
 
-		std::map<stdName, std::string> grid;	///< An attribute that is a map of names to other Spaces or strings.
+// 		std::map<stdName, std::string> grid;	///< An attribute that is a map of names to other Spaces or strings.
 
-};
-typedef DataSpace *pDataSpace;		///< A pointer to a DataSpace
+// };
+// typedef DataSpace *pDataSpace;		///< A pointer to a DataSpace
 
 
 } // namespace jazz_models

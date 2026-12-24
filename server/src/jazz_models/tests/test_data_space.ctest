@@ -528,12 +528,12 @@ using namespace jazz_models;
 // }
 
 
-SCENARIO("Testing DataSpace") {
-	pBaseAPI p_api = nullptr;
-	WHEN("I create a DataSpace object") {
-		DataSpace data_space(p_api);
-		THEN("It has a grid property") {
-			REQUIRE(&data_space.grid != nullptr);
-		}
-	}
-}
+// SCENARIO("Testing DataSpace") {
+// 	pBaseAPI p_api = nullptr;
+// 	WHEN("I create a DataSpace object") {
+// 		DataSpace data_space(p_api);
+// 		THEN("It has a grid property") {
+// 			REQUIRE(&data_space.grid != nullptr);
+// 		}
+// 	}
+// }

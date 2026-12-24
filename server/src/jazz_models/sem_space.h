@@ -44,8 +44,8 @@
 #endif
 
 
-#ifndef INCLUDED_JAZZ_BEBOP_SEM_SPACE
-#define INCLUDED_JAZZ_BEBOP_SEM_SPACE
+#ifndef INCLUDED_JAZZ_MODELS_SEM_SPACE
+#define INCLUDED_JAZZ_MODELS_SEM_SPACE
 
 
 /** \brief Semantic space: SemSpace class.
@@ -57,36 +57,36 @@ namespace jazz_models
 
 /** \brief SemSpace: A Fields for Concepts.
 */
-class SemSpace : public DataSpace {
+// class SemSpace : public DataSpace {
 
-	public:
+// 	public:
 
-	public:
+// 	public:
 
-		SemSpace(pBaseAPI p_owner);
-		~SemSpace();
+// 		SemSpace(pBaseAPI p_owner);
+// 		~SemSpace();
 
-		std::map<stdName, std::string> self;	///< An attribute that is a map of names to other Spaces or strings.
+// 		std::map<stdName, std::string> self;	///< An attribute that is a map of names to other Spaces or strings.
 
-		// SemSpace(pBaseAPI api);
+// 		// SemSpace(pBaseAPI api);
 
-		// virtual StatusCode start();
+// 		// virtual StatusCode start();
 
-		// virtual pChar const id();
+// 		// virtual pChar const id();
 
-		// SemSpace-ETL interface
+// 		// SemSpace-ETL interface
 
-//TODO: Define the SemSpace-ETL interface. This is understood by the Bop compiler and is used by ETL maintenance software that writes
-//		special Bop scripts to populate/update/destroy the SemSpace.
+// //TODO: Define the SemSpace-ETL interface. This is understood by the Bop compiler and is used by ETL maintenance software that writes
+// //		special Bop scripts to populate/update/destroy the SemSpace.
 
-//TODO: Define the SemSpace interface.
+// //TODO: Define the SemSpace interface.
 
-	private:
+// 	private:
 
-		Name storage_ent;			///< The name of the storage entity (Typically an lmdb database with the metadata of all SemSpace).
-};
-typedef SemSpace *pSemSpace;		///< A pointer to a SemSpace
+// 		Name storage_ent;			///< The name of the storage entity (Typically an lmdb database with the metadata of all SemSpace).
+// };
+// typedef SemSpace *pSemSpace;		///< A pointer to a SemSpace
 
 } // namespace jazz_models
 
-#endif // ifndef INCLUDED_JAZZ_BEBOP_SEM_SPACE
+#endif // ifndef INCLUDED_JAZZ_MODELS_SEM_SPACE

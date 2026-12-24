@@ -44,12 +44,12 @@ using namespace jazz_models;
 // Tests
 // -----
 
-SCENARIO("Testing SemSpace") {
-	pBaseAPI p_api = nullptr;
-	WHEN("I create a SemSpace object") {
-		SemSpace sem_space(p_api);
-		THEN("It has a self property") {
-			REQUIRE(&sem_space.self != nullptr);
-		}
-	}
-}
+// SCENARIO("Testing SemSpace") {
+// 	pBaseAPI p_api = nullptr;
+// 	WHEN("I create a SemSpace object") {
+// 		SemSpace sem_space(p_api);
+// 		THEN("It has a self property") {
+// 			REQUIRE(&sem_space.self != nullptr);
+// 		}
+// 	}
+// }

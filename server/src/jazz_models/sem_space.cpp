@@ -100,20 +100,20 @@ namespace jazz_models
 
 	\param p_owner A pointer to the BaseAPI that owns the SemSpace.
 */
-SemSpace::SemSpace(pBaseAPI p_owner) : DataSpace(p_owner) {
+// SemSpace::SemSpace(pBaseAPI p_owner) : DataSpace(p_owner) {
 
-//TODO: Implement constructor.
+// //TODO: Implement constructor.
 
-}
+// }
 
 
 /** \brief SemSpace: Destructor.
 */
-SemSpace::~SemSpace() {
+// SemSpace::~SemSpace() {
 
-//TODO: Implement destructor.
+// //TODO: Implement destructor.
 
-}
+// }
 
 } // namespace jazz_models
 

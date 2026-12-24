@@ -255,20 +255,20 @@ namespace jazz_models
 
 	\param p_owner A pointer to the BaseAPI that owns the DataSpace.
 */
-DataSpace::DataSpace(pBaseAPI p_owner) : Space(p_owner) {
+// DataSpace::DataSpace(pBaseAPI p_owner) : Space(p_owner) {
 
 //TODO: Implement constructor.
 
-}
+// }
 
 
 /** \brief DataSpace: Destructor.
 */
-DataSpace::~DataSpace() {
+// DataSpace::~DataSpace() {
 
-//TODO: Implement destructor.
+// //TODO: Implement destructor.
 
-}
+// }
 
 } // namespace jazz_models
 
