@@ -161,7 +161,7 @@ at [host]/develop/rfc2/jazz_actor_model.html
 #define BLOCK_ATTRIB_URL			5		///< HTTP static API: A url for the server to expose the file by.
 #define BLOCK_ATTRIB_LANGUAGE		6		///< HTTP static API: An http language identifier that will be returned in an API GET call.
 
-#define BLOCK_ATTRIB_BASE_BOP	  100		///< Base for block attributes in the namespace jazz_bebop. (Defined outside jazz_elements.)
+#define BLOCK_ATTRIB_BASE_CORE	  100		///< Base for block attributes in the namespace jazz_core. (Defined outside jazz_elements.)
 #define BLOCK_ATTRIB_BASE_MODELS  200		///< Base for block attributes in the namespace jazz_models. (Defined outside jazz_elements.)
 
 /// Values for argument set_has_NA of close_block()
