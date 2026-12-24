@@ -44,8 +44,8 @@
 #endif
 
 
-#ifndef INCLUDED_JAZZ_BEBOP_CORE
-#define INCLUDED_JAZZ_BEBOP_CORE
+#ifndef INCLUDED_JAZZ_CORE_CORE
+#define INCLUDED_JAZZ_CORE_CORE
 
 
 /** \brief Core: The execution unit is now a wrapper around onnx-runtime.
@@ -166,4 +166,4 @@ extern Core COR;
 
 } // namespace jazz_core
 
-#endif // ifndef INCLUDED_JAZZ_BEBOP_CORE
+#endif // ifndef INCLUDED_JAZZ_CORE_CORE
