@@ -62,7 +62,6 @@ namespace jazz_main
 {
 
 using namespace jazz_elements;
-using namespace jazz_bebop;
 using namespace jazz_models;
 
 /*	-----------------------------
@@ -79,7 +78,7 @@ extern Persisted PERSISTED;		///< The container allocating persisted blocks.
 
 // Code execution:
 
-extern Core CORE;				///< The container running Bop code.
+extern Core CORE;				///< The container running onnx code.
 
 // Http server:
 

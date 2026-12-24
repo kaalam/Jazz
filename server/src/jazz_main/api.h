@@ -69,7 +69,7 @@ typedef int MHD_Result;
 
 /*! \brief The http API, instancing and building the server.
 
-	This small namespace is about the server running and putting everything together. Unlike jazz_elements, jazz_bebop and jazz_models
+	This small namespace is about the server running and putting everything together. Unlike jazz_elements and jazz_models
 	it is not intended to build other applications than the server.
 */
 namespace jazz_main
@@ -78,7 +78,6 @@ namespace jazz_main
 //TODO: Create interface for ACTOR model (as described in develop/rfc2/jazz_actor_model.html)
 
 using namespace jazz_elements;
-using namespace jazz_bebop;
 using namespace jazz_models;
 
 #define MAX_RECURSE_LEVEL_ON_STATICS		16	///< The max directory recursion depth for load_statics()
@@ -126,7 +125,6 @@ class API : public BaseAPI {
 			pVolatile	a_volatile,
 			pPersisted	a_persisted,
 			pCore		a_core,
-			pBebop		a_bebop,
 			pModelsAPI	a_model);
 	   ~API();
 
@@ -169,7 +167,6 @@ class API : public BaseAPI {
 								 pChar	p_url);
 
 		pCore		p_core;			///< The Core
-		pBebop		p_bebop;		///< The Bebop compiler
 		pModelsAPI	p_model;		///< The ModelsAPI
 
 		Index		www;			///< A map from url to locators to serve static files

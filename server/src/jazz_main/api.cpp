@@ -53,7 +53,6 @@ namespace jazz_main
 	\param a_volatile	A pointer to the Volatile object.
 	\param a_persisted	A pointer to the Persisted object.
 	\param a_core		A pointer to the Core object.
-	\param a_bebop		A pointer to the Bebop object.
 	\param a_model		A pointer to the ModelsAPI object.
 */
 API::API(pLogger	 a_logger,
@@ -62,11 +61,9 @@ API::API(pLogger	 a_logger,
 		 pVolatile	 a_volatile,
 		 pPersisted	 a_persisted,
 		 pCore		 a_core,
-		 pBebop		 a_bebop,
 		 pModelsAPI	 a_model) : BaseAPI(a_logger, a_config, a_channels, a_volatile, a_persisted) {
 
 	p_core	= a_core;
-	p_bebop	= a_bebop;
 	p_model	= a_model;
 
 	www	 = {};
@@ -104,7 +101,7 @@ StatusCode API::start() {
 	if (ret != SERVICE_NO_ERROR)
 		return ret;
 
-	if (!set_base_server_names(p_core) || !set_base_server_names(p_bebop) || !set_base_server_names(p_model))
+	if (!set_base_server_names(p_core) || !set_base_server_names(p_model))
 		return SERVICE_ERROR_STARTING;
 
 	String statics_path;
@@ -415,7 +412,7 @@ MHD_StatusCode API::http_get(pMHD_Response &response, ApiQueryState &q_state) {
 	switch (q_state.apply) {
 	case APPLY_NOTHING ... APPLY_TEXT: {
 		pBaseAPI p_base_api = (pBaseAPI) base_server[TenBitsAtAddress(q_state.base)];
-		p_base_api = (p_base_api == p_core || p_base_api == p_bebop || p_base_api == p_model) ? p_base_api : this;
+		p_base_api = (p_base_api == p_core || p_base_api == p_model) ? p_base_api : this;
 
 		switch (p_base_api->get(p_txn, q_state)) {
 		case SERVICE_NO_ERROR:
@@ -787,7 +784,7 @@ bool API::expand_url_encoded(pChar p_buff, int buff_size, pChar p_url) {
 
 #ifdef CATCH_TEST
 
-API	TT_API(&LOGGER, &CONFIG, &CHN, &VOL, &PER, &COR, &BOP, &MDL);
+API	TT_API(&LOGGER, &CONFIG, &CHN, &VOL, &PER, &COR, &MDL);
 
 #endif
 

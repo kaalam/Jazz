@@ -66,7 +66,6 @@ SCENARIO("Testing all Containers start()/shut_down() at API level") {
 	REQUIRE(VOL.start()	== 0);
 	REQUIRE(PER.start() == 0);
 	REQUIRE(COR.start() == 0);
-	REQUIRE(BOP.start() == 0);
 	REQUIRE(MDL.start() == 0);
 
 	REQUIRE(TT_API.start() == 0);
@@ -77,7 +76,7 @@ SCENARIO("Testing all Containers start()/shut_down() at API level") {
 			if (TT_API.base_server[i] != nullptr)
 				++num_addresses;
 		}
-		REQUIRE(num_addresses == 16);
+		REQUIRE(num_addresses == 13);
 
 		REQUIRE(TT_API.base_server[TenBitsAtAddress("bash")]	== &CHN);
 		REQUIRE(TT_API.base_server[TenBitsAtAddress("file")]	== &CHN);
@@ -94,10 +93,6 @@ SCENARIO("Testing all Containers start()/shut_down() at API level") {
 		REQUIRE(TT_API.base_server[TenBitsAtAddress("runtime")] == &COR);
 		REQUIRE(TT_API.base_server[TenBitsAtAddress("onnx")]	== &COR);
 
-		REQUIRE(TT_API.base_server[TenBitsAtAddress("bop")]		== &BOP);
-		REQUIRE(TT_API.base_server[TenBitsAtAddress("bebop")]	== &BOP);
-		REQUIRE(TT_API.base_server[TenBitsAtAddress("compile")] == &BOP);
-
 		REQUIRE(TT_API.base_server[TenBitsAtAddress("resolve")] == &MDL);
 		REQUIRE(TT_API.base_server[TenBitsAtAddress("brane")]	== &MDL);
 
@@ -110,7 +105,6 @@ SCENARIO("Testing all Containers start()/shut_down() at API level") {
 	REQUIRE(VOL.shut_down() == 0);
 	REQUIRE(PER.shut_down() == 0);
 	REQUIRE(COR.shut_down() == 0);
-	REQUIRE(BOP.shut_down() == 0);
 	REQUIRE(MDL.shut_down() == 0);
 }
 
