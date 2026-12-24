@@ -19,8 +19,7 @@ implemented as an http server:
 
 1. jazz_elements -- The namespace jazz_elements contains every fundamental data class (Block, Kind, Tuple) and the Containers used to store and communicate them (Channels, Volatile, Persisted). It also contains the basic types and utils used by those classes.\n
 2. jazz_core -- The namespace with anything required for ONNX runtime execution running inside Jazz: BaseAPI, Snippet and Core.\n
-3. jazz_bebop -- This namespace contains everything necessary to compile Bebop and the parents of the objects in Models.\n
-4. jazz_models --- Jazz models are services inside ModelsAPI providing abstractions (DataSpace, Concept, SemSpace) resolved by a Model.\n
+3. jazz_models --- Jazz models are services inside ModelsAPI providing abstractions (DataSpace, Concept, SemSpace) resolved by a Model.\n
 \n
 
 Additionally, there is a namespace for the server:
