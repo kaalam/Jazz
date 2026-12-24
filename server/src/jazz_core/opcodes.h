@@ -46,8 +46,8 @@
 #endif
 
 
-#ifndef INCLUDED_JAZZ_BEBOP_OPCODES
-#define INCLUDED_JAZZ_BEBOP_OPCODES
+#ifndef INCLUDED_JAZZ_CORE_OPCODES
+#define INCLUDED_JAZZ_CORE_OPCODES
 
 
 /** \brief In Bop-25, opcodes are onnx-runtime operations.
@@ -260,4 +260,4 @@ typedef OpCodes *pOpCodes;		///< A pointer to an OpCodes object
 
 } // namespace jazz_core
 
-#endif // ifndef INCLUDED_JAZZ_BEBOP_OPCODES
+#endif // ifndef INCLUDED_JAZZ_CORE_OPCODES

@@ -32,7 +32,7 @@
 */
 
 
-#include "src/jazz_core/base_api.h"
+#include "src/jazz_core/multigraph.h"
 
 #if defined CATCH_TEST
 #ifndef INCLUDED_JAZZ_CATCH2
@@ -44,8 +44,8 @@
 #endif
 
 
-#ifndef INCLUDED_JAZZ_BEBOP_LOCATORS
-#define INCLUDED_JAZZ_BEBOP_LOCATORS
+#ifndef INCLUDED_JAZZ_CORE_STD_WRAP
+#define INCLUDED_JAZZ_CORE_STD_WRAP
 
 
 /** \brief This file has wrappers to convert static C structures that make part of the Space interface into C++ stdlib containers.
@@ -207,4 +207,4 @@ typedef std::vector<String> stdUrls;						///< A vector of String (an std::strin
 
 } // namespace jazz_core
 
-#endif // ifndef INCLUDED_JAZZ_BEBOP_LOCATORS
+#endif // ifndef INCLUDED_JAZZ_CORE_STD_WRAP

@@ -32,7 +32,7 @@
 */
 
 
-#include "src/jazz_core/opcodes.h"
+#include "src/jazz_core/weights.h"
 
 #if defined CATCH_TEST
 #ifndef INCLUDED_JAZZ_CATCH2
@@ -44,8 +44,8 @@
 #endif
 
 
-#ifndef INCLUDED_JAZZ_BEBOP_SNIPPET
-#define INCLUDED_JAZZ_BEBOP_SNIPPET
+#ifndef INCLUDED_JAZZ_CORE_SNIPPET
+#define INCLUDED_JAZZ_CORE_SNIPPET
 
 
 /** \brief A tuple containing: obj (the onnx object), links (how data is possibly stored) and asm (a source in onnx opcodes).
@@ -110,8 +110,8 @@ const char SNIPSTATE_FAILED_RUN_SOURCE[]	= "sxo!";	///< The snippet failed to ru
 #define SNIP_INDEX_SOURCE		6						///< The index of the source code in a Snippet
 #define SNIP_INDEX_WRITES		7						///< The index of the writes code in a Snippet
 
-#define BLOCK_ATTRIB_SNIPSTATE	(BLOCK_ATTRIB_BASE_BOP + 1)		///< The compilation/running state of a Snippet.
-#define BLOCK_ATTRIB_SNIPVERS	(BLOCK_ATTRIB_BASE_BOP + 2)		///< The Snippet interface version.
+#define BLOCK_ATTRIB_SNIPSTATE	(BLOCK_ATTRIB_BASE_CORE + 1)		///< The compilation/running state of a Snippet.
+#define BLOCK_ATTRIB_SNIPVERS	(BLOCK_ATTRIB_BASE_CORE + 2)		///< The Snippet interface version.
 
 /** \brief A SnippetText is a vector of strings
 
@@ -188,4 +188,4 @@ typedef Snippet *pSnippet;		///< A pointer to a Snippet
 
 } // namespace jazz_core
 
-#endif // ifndef INCLUDED_JAZZ_BEBOP_SNIPPET
+#endif // ifndef INCLUDED_JAZZ_CORE_SNIPPET

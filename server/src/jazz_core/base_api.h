@@ -44,8 +44,8 @@
 #endif
 
 
-#ifndef INCLUDED_JAZZ_BEBOP_BASE_API
-#define INCLUDED_JAZZ_BEBOP_BASE_API
+#ifndef INCLUDED_JAZZ_CORE_BASE_API
+#define INCLUDED_JAZZ_CORE_BASE_API
 
 
 /** \brief A language to access any container by base using locators.
@@ -695,4 +695,4 @@ extern BaseAPI	BAPI;
 
 } // namespace jazz_core
 
-#endif // ifndef INCLUDED_JAZZ_BEBOP_BASE_API
+#endif // ifndef INCLUDED_JAZZ_CORE_BASE_API
