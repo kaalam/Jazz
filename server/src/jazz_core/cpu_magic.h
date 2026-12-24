@@ -58,7 +58,6 @@ namespace jazz_core
 {
 
 //TODO: Refactor 1: Check for everything already in the parallel project in terms of dot products.
-//TODO: Refactor 2: Fix all the doxygen issue.
 //TODO: Refactor 3: Add an "understandable" set of tests for every hardware option (similar to the other project).
 
 /** \brief Dispatch for dot products of embeddings whose length is a positive multiple of 512.
@@ -71,10 +70,18 @@ class CpuMagic {
 
 	public:
 
+		/** \brief Kernel that reads two FP32 vectors and returns their dot product in FP32.
+		*/
 		using Float32DotProduct = float (*)(const float *, const float *) noexcept;
+
+		/** \brief Kernel that reads two vectors of native BF16 bits and returns their dot product in FP32.
+		*/
 		using BFloat16DotProduct = float (*)(const jazz_elements::ff_fp16 *, const jazz_elements::ff_fp16 *) noexcept;
 
-		/** \brief Return the FP32 kernel for N elements. A scalar fallback is always available.
+		/** \brief Select a dot product kernel for FP32 vectors.
+
+			\tparam N Number of elements in each vector, a positive multiple of 512.
+			\return Function pointer to the selected kernel, with a scalar fallback.
 		*/
 		template <size_t N>
 		static Float32DotProduct get_float32() noexcept {
@@ -96,7 +103,12 @@ class CpuMagic {
 			return dot_scalar<N>;
 		}
 
-		/** \brief Return a kernel for N native BF16 elements or nullptr if none is usable.
+		/** \brief Select a dot product kernel for native BF16 vectors.
+
+			The first call may request AMX tile data permission for the process.
+
+			\tparam N Number of elements in each vector, a positive multiple of 512.
+			\return Function pointer to the selected kernel, or nullptr if a BF16 kernel is unavailable.
 		*/
 		template <size_t N>
 		static BFloat16DotProduct get_bf16() noexcept {
@@ -120,24 +132,70 @@ class CpuMagic {
 	private:
 #endif
 
-		enum class Backend { Scalar, Avx, AvxFma, Avx512, Avx512Bf16, AmxBf16, Unavailable };
-
-		struct Features {
-			bool avx = false;
-			bool fma = false;
-			bool avx512f = false;
-			bool avx512_bf16 = false;
-			bool amx_bf16 = false;
+		/** \brief Available implementations for dot product dispatch.
+		*/
+		enum class Backend {
+			Scalar,		///< Scalar FP32 kernel.
+			Avx,		///< FP32 kernel with AVX multiply and add instructions.
+			AvxFma,		///< FP32 kernel with AVX fused multiply-add instructions.
+			Avx512,		///< FP32 kernel with AVX-512 Foundation instructions.
+			Avx512Bf16,	///< BF16 kernel with AVX-512 BF16 instructions.
+			AmxBf16,	///< BF16 kernel with AMX tile instructions.
+			Unavailable	///< No usable kernel for the requested precision.
 		};
 
+		/** \brief CPU capabilities checked against the operating system's enabled register state.
+		*/
+		struct Features {
+			bool avx = false;			///< AVX instructions and register state are available.
+			bool fma = false;			///< Fused multiply-add instructions are available when AVX is usable.
+			bool avx512f = false;		///< AVX-512 Foundation instructions and register state are available.
+			bool avx512_bf16 = false;	///< AVX-512 BF16 instructions are available with AVX-512 register state.
+			bool amx_bf16 = false;		///< AMX BF16 instructions and tile state are supported. Process permission is checked separately.
+		};
+
+		/** \brief Detect CPU capabilities and operating system register support on first use.
+			\return Reference to the cached features, valid for the lifetime of the program.
+		*/
 		static const Features &cpu_features() noexcept;
+
+		/** \brief Request Linux AMX tile data permission for the process once and cache the result.
+			\return True if permission was granted, false if the request is unsupported or failed.
+		*/
 		static bool amx_permission() noexcept;
 
+		/** \brief Select the FP32 implementation for the supplied capabilities.
+			\param features CPU capabilities and enabled register state.
+			\return AVX-512 if usable, then AVX with FMA, AVX, or the scalar fallback in that order.
+		*/
 		static Backend select_float32(const Features &features) noexcept;
+
+		/** \brief Select the BF16 implementation for the supplied capabilities and permission.
+			\param features CPU capabilities and enabled register state.
+			\param amx_allowed Whether the process has permission to use AMX tile data.
+			\return AVX-512 BF16 if usable, AMX BF16 if supported and permitted, or Backend::Unavailable.
+		*/
 		static Backend select_bf16(const Features &features, bool amx_allowed) noexcept;
+
+		/** \brief Select and cache the FP32 implementation for the current host on first use.
+			\return Selected FP32 backend, including the scalar fallback.
+		*/
 		static Backend float32_backend() noexcept;
+
+		/** \brief Select and cache the BF16 implementation for the current host on first use.
+
+			Requests AMX tile data permission if AMX BF16 is supported and AVX-512 BF16 is unavailable.
+
+			\return Selected BF16 backend, or Backend::Unavailable if no kernel is usable.
+		*/
 		static Backend bf16_backend() noexcept;
 
+		/** \brief Compute the FP32 dot product using scalar arithmetic.
+			\tparam N Number of elements to process, a multiple of four.
+			\param v1 First vector with at least N readable elements.
+			\param v2 Second vector with at least N readable elements.
+			\return Dot product accumulated in FP32.
+		*/
 		template <size_t N>
 		static float dot_scalar(const float *v1, const float *v2) noexcept {
 			float acc0 = 0.0f, acc1 = 0.0f, acc2 = 0.0f, acc3 = 0.0f;
