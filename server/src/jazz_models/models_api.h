@@ -54,6 +54,10 @@
 namespace jazz_models
 {
 
+using namespace jazz_elements;
+using namespace jazz_core;
+
+
 /** \brief ModelsAPI: The model API.
 
 	This class holds an object that can execute via an .exec() method in a similar way as a Core, but using a model as a resolver.
@@ -69,8 +73,7 @@ class ModelsAPI : public BaseAPI {
 				  pChannels	  a_channels,
 				  pVolatile	  a_volatile,
 				  pPersisted  a_persisted,
-				  pCore		  a_core,
-				  pBebop	  a_bebop);
+				  pCore		  a_core);
 	   ~ModelsAPI();
 
 		virtual pChar const id();
@@ -90,7 +93,6 @@ class ModelsAPI : public BaseAPI {
 #endif
 
 		pCore  p_core;		///< A pointer to the Core container
-		pBebop p_bebop;		///< A pointer to the Bebop compiler
 };
 typedef ModelsAPI *pModelsAPI;	///< A pointer to a ModelsAPI
 

@@ -57,6 +57,9 @@
 namespace jazz_models
 {
 
+using namespace jazz_elements;
+
+
 /** \brief Model: A Space of Concepts.
 */
 class Model : public Service {

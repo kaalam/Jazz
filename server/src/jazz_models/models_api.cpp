@@ -52,18 +52,15 @@ using namespace jazz_elements;
 	\param a_volatile A pointer to the VolatileAPI.
 	\param a_persisted A pointer to the PersistedAPI.
 	\param a_core A pointer to the CoreAPI.
-	\param a_bebop A pointer to the BebopAPI.
 */
 ModelsAPI::ModelsAPI(pLogger	 a_logger,
 					 pConfigFile a_config,
 					 pChannels	 a_channels,
 					 pVolatile	 a_volatile,
 					 pPersisted	 a_persisted,
-					 pCore		 a_core,
-					 pBebop		 a_bebop) : BaseAPI(a_logger, a_config, a_channels, a_volatile, a_persisted) {
+					 pCore		 a_core) : BaseAPI(a_logger, a_config, a_channels, a_volatile, a_persisted) {
 
 	p_core  = a_core;
-	p_bebop = a_bebop;
 }
 
 
@@ -93,7 +90,7 @@ StatusCode ModelsAPI::start() {
 	if (ret != SERVICE_NO_ERROR)
 		return ret;
 
-	if (!set_base_server_names(p_core) || !set_base_server_names(p_bebop))
+	if (!set_base_server_names(p_core))
 		return SERVICE_ERROR_STARTING;
 
 	return SERVICE_NO_ERROR;
@@ -153,7 +150,7 @@ StatusCode ModelsAPI::get(pTransaction &p_txn, ApiQueryState &what) {
 
 #ifdef CATCH_TEST
 
-ModelsAPI MDL(&LOGGER, &CONFIG, &CHN, &VOL, &PER, &COR, &BOP);
+ModelsAPI MDL(&LOGGER, &CONFIG, &CHN, &VOL, &PER, &COR);
 
 #endif
 
